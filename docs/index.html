@@ -1,0 +1,2489 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3F1KvCdCsmygPgINXYpVcpRsS0gK7HVYhZxcO1PM1pc='; worker-src blob:; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="theme-color" content="#f6f7fb">
+<meta name="description" content="Explore a CSV, spot data issues and preview a cleanup in your browser. A standalone, offline tool for preparing datasets.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%235448e5'/%3E%3Cpath fill='white' d='M6 9h14l-4 5H6zm0 7h24l-4 5H6zm0 7h17l-4 5H6z'/%3E%3C/svg%3E">
+<title>Rowloom · CSV studio</title>
+<style>:root {
+  --ink: #182038;
+  --muted: #606b81;
+  --line: #e0e3ed;
+  --blue: #5044d5;
+  --soft: #efeeff;
+  --bg: #f6f7fb;
+  --green: #047966;
+  --red: #bd344c;
+  --orange: #ad550b;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font:
+    14px -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  font-variant-numeric: tabular-nums;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body,
+h1,
+h2,
+h3,
+p,
+dl,
+dd {
+  margin: 0;
+}
+body {
+  -webkit-font-smoothing: antialiased;
+}
+button,
+input,
+textarea,
+select {
+  color: inherit;
+  font: inherit;
+}
+button,
+select,
+input[type='checkbox'],
+a {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button,
+a {
+  transition:
+    background 0.16s,
+    color 0.16s,
+    border-color 0.16s;
+}
+button,
+.flex,
+.logo,
+.top,
+nav,
+.bar,
+.end,
+#headline,
+.axes,
+.filters,
+.step,
+.value,
+.axis,
+.switch,
+.health,
+.chip,
+.counts,
+.counts > span,
+.before,
+#legend,
+#legend > span,
+footer,
+.separator {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+button {
+  border: 1px solid #d9ddea;
+  background: white;
+  min-height: 38px;
+  justify-content: center;
+  border-radius: 9px;
+  padding: 0 14px;
+  font-weight: 540;
+  font-size: 0.94rem;
+  white-space: nowrap;
+}
+button:hover:enabled {
+  color: var(--blue);
+  border-color: #b5b0ee;
+  background: #f7f6ff;
+}
+button:active:enabled {
+  background: #eeedff;
+}
+button:disabled {
+  opacity: 0.54;
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid #7467f2;
+  outline-offset: 2px;
+}
+svg {
+  flex: none;
+}
+button.primary {
+  background: var(--blue);
+  color: white;
+  border-color: transparent;
+  box-shadow: 0 2px 4px #342ca51c;
+}
+button.primary:enabled:hover {
+  background: #4034bb;
+  color: white;
+}
+button.subtle,
+button.icon,
+nav button {
+  border-color: transparent;
+  background: none;
+  color: var(--muted);
+  padding: 0 9px;
+}
+button.subtle:enabled:hover,
+button.icon:enabled:hover,
+nav button:enabled:hover {
+  border-color: transparent;
+  background: var(--soft);
+}
+button.icon {
+  width: 36px;
+  min-height: 36px;
+  padding: 0;
+  flex: none;
+}
+p,
+dt {
+  color: var(--muted);
+  line-height: 1.55;
+}
+a {
+  color: var(--muted);
+  text-decoration: none;
+}
+a:hover {
+  color: var(--blue);
+}
+h1 {
+  font-size: 2rem;
+  font-weight: 665;
+  letter-spacing: -0.048em;
+  line-height: 1.26;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+h2 {
+  font-size: 1.22rem;
+  font-weight: 620;
+  letter-spacing: -0.027em;
+}
+h2 small {
+  color: var(--muted);
+  background: #f2f4f8;
+  padding: 3px 7px;
+  border-radius: 6px;
+  font-size: 0.81rem;
+  margin-left: 5px;
+  vertical-align: 2px;
+  font-weight: 540;
+  letter-spacing: 0;
+}
+h3 {
+  font-size: 1rem;
+  margin: 21px 0 8px;
+}
+.shell {
+  width: min(1270px, 91%);
+  margin-inline: auto;
+}
+header {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+.top {
+  height: 72px;
+  gap: 48px;
+}
+.logo {
+  font-size: 1.53rem;
+  letter-spacing: -0.05em;
+  font-weight: 700;
+  gap: 10px;
+}
+nav {
+  gap: 6px;
+  height: 100%;
+}
+nav button {
+  position: relative;
+  min-height: 40px;
+  gap: 8px;
+  padding-inline: 13px;
+  font-weight: 530;
+  font-size: 0.98rem;
+}
+nav button[aria-pressed='true'] {
+  background: var(--soft);
+  color: var(--blue);
+  font-weight: 620;
+}
+#tools {
+  margin-left: auto;
+  gap: 6px;
+}
+#tools button.primary {
+  margin-left: 9px;
+}
+#tools button.subtle {
+  font-size: 0.86rem;
+  font-weight: 620;
+}
+#headline,
+.bar,
+footer,
+.value,
+.separator {
+  justify-content: space-between;
+}
+#headline {
+  margin: 29px 0 24px;
+  gap: 16px;
+}
+#headline p {
+  margin-top: 5px;
+  font-size: 0.94rem;
+}
+#headline i {
+  margin-inline: 5px;
+  font-style: normal;
+}
+#headline p b {
+  color: var(--green);
+}
+.file {
+  min-width: 0;
+}
+.file .flex {
+  gap: 13px;
+}
+.badge {
+  color: var(--blue);
+  font-weight: 570;
+  background: #eae8ff;
+  border-radius: 7px;
+  padding: 4px 9px;
+  font-size: 0.84rem;
+}
+.overview {
+  display: grid;
+  grid-template-columns: minmax(0, 2.15fr) minmax(316px, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}
+.card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow:
+    0 2px 4px #202b4e05,
+    0 5px 18px #202b4e03;
+  padding: 22px 24px;
+  min-width: 0;
+}
+.bar {
+  gap: 12px;
+  min-height: 34px;
+}
+.switch {
+  background: #f2f3f8;
+  border-radius: 9px;
+  gap: 1px;
+  padding: 3px;
+}
+.switch button {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.88rem;
+  gap: 6px;
+  border-radius: 7px;
+  padding-inline: 11px;
+  min-height: 29px;
+}
+.switch button[aria-pressed='true'] {
+  color: var(--blue);
+  background: #fff;
+  box-shadow: 0 1px 4px #161a3612;
+  border-color: #e4e5ee;
+}
+.axes {
+  margin: 18px 0 17px;
+  gap: 12px;
+}
+select,
+input,
+textarea {
+  min-width: 0;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid #d8dce7;
+  padding: 8px 10px;
+}
+select {
+  appearance: none;
+  padding: 0 31px 0 11px;
+  height: 34px;
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 8 5 5 5-5' fill='none' stroke='%23616B82' stroke-width='1.7'/%3E%3C/svg%3E")
+    right 8px center/15px no-repeat;
+  text-overflow: ellipsis;
+}
+.axis {
+  font-size: 0.88rem;
+  color: var(--muted);
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  font-weight: 520;
+}
+.axis select {
+  color: var(--ink);
+  width: 100%;
+  font: 480 0.87rem var(--mono);
+}
+.axis:only-child {
+  max-width: 360px;
+}
+#plotArea {
+  position: relative;
+  min-width: 0;
+  height: 242px;
+}
+#plotSvg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+#tip {
+  position: absolute;
+  z-index: 1;
+  background: #1a2037;
+  color: white;
+  line-height: 1.65;
+  border-radius: 9px;
+  box-shadow: 0 3px 16px #181f3c24;
+  padding: 9px 14px;
+  font-size: 0.84rem;
+  max-width: 92%;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+#legend {
+  margin-top: 10px;
+  font-size: 0.88rem;
+  flex-wrap: wrap;
+  gap: 8px 17px;
+  color: #515b72;
+}
+#legend > span {
+  gap: 6px;
+  min-width: 0;
+}
+#legend bdi,
+.colname bdi {
+  max-width: 135px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+}
+#legend strong {
+  margin-left: auto;
+  background: #f1f2fa;
+  color: #56537e;
+  padding: 5px 9px;
+  border-radius: 6px;
+  font: 550 0.87rem var(--mono);
+}
+#legend small {
+  font-size: 0.82rem;
+}
+.quality {
+  display: flex;
+  flex-direction: column;
+}
+.quality .bar .icon {
+  margin: -5px -8px -5px 0;
+}
+.health {
+  padding: 15px 0 19px;
+  gap: 19px;
+}
+.ring {
+  width: 96px;
+  aspect-ratio: 1;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: conic-gradient(#1bb39b var(--pct), #e9eef4 0);
+  border-radius: 50%;
+}
+.ring b {
+  letter-spacing: -0.045em;
+  font-size: 1.35rem;
+  display: grid;
+  place-items: center;
+  background: white;
+  width: 81%;
+  height: 81%;
+  border-radius: 50%;
+  font-weight: 650;
+}
+.health strong {
+  font-size: 1.26rem;
+  letter-spacing: -0.025em;
+  font-weight: 630;
+}
+.health p {
+  margin-top: 4px;
+  font-size: 0.92rem;
+}
+.findings {
+  border-top: 1px solid #ebedf3;
+  padding-block: 9px;
+  flex: 1;
+}
+.finding {
+  border: 0;
+  justify-content: flex-start;
+  width: 100%;
+  padding: 0 2px;
+  gap: 11px;
+  font-weight: 470;
+  min-height: 40px;
+}
+.finding > span {
+  display: grid;
+  place-items: center;
+}
+.finding > b {
+  margin-left: auto;
+  font-weight: 640;
+}
+.finding > svg {
+  color: #81899e;
+}
+.missing {
+  color: var(--orange);
+  --tint: #fff4df;
+}
+.duplicates {
+  color: var(--blue);
+  --tint: var(--soft);
+}
+.outliers {
+  color: #1969b7;
+  --tint: #eaf4ff;
+}
+.invalid {
+  color: var(--red);
+  --tint: #ffeff2;
+}
+.review {
+  width: 100%;
+  color: var(--blue);
+  background: #f1f0ff;
+  border: 0;
+  min-height: 40px;
+  gap: 8px;
+  font-weight: 580;
+}
+.review span {
+  font-size: 0.84rem;
+  border-radius: 5px;
+  background: #dfdcff;
+  padding: 2px 6px;
+}
+.review:hover:enabled {
+  background: #e5e2ff;
+}
+.profiles {
+  margin-top: 21px;
+  overflow: hidden;
+  padding: 0;
+}
+.profiles .bar,
+.data > .bar {
+  padding: 14px 22px;
+}
+.profiles .bar button {
+  color: var(--blue);
+  margin-right: -7px;
+}
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) 1fr 1.4fr 0.82fr 0.83fr 1.15fr 15px;
+  width: 100%;
+  gap: 12px;
+  text-align: left;
+  height: 54px;
+  padding: 0 24px;
+  border-radius: 0;
+  border: none;
+  border-top: 1px solid #ebedf3;
+  font-weight: 450;
+}
+.columns.head {
+  background: #f9fafc;
+  height: 39px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 520;
+  align-items: center;
+}
+.columns:enabled:hover {
+  border-color: #ebedf3;
+}
+.columns:focus-visible {
+  outline-offset: -3px;
+}
+.columns > svg {
+  color: #8590a5;
+}
+.colname {
+  font: 530 0.92rem var(--mono);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.colname bdi {
+  max-width: none;
+}
+.number {
+  --tag: #5849d5;
+  --bar: #8c82ed;
+  --bg-tag: #f0edff;
+}
+.text {
+  --tag: #086a67;
+  --bar: #4db4aa;
+  --bg-tag: #e3f6f3;
+}
+.date {
+  --tag: #2866ae;
+  --bar: #7faef0;
+  --bg-tag: #e7f1ff;
+}
+.chip {
+  font-size: 0.85rem;
+  font-weight: 520;
+  gap: 5px;
+  color: var(--tag);
+  background: var(--bg-tag);
+  border-radius: 6px;
+  width: fit-content;
+  padding: 4px 8px;
+}
+.mini {
+  display: flex;
+  width: min(124px, 94%);
+  height: 26px;
+  align-items: flex-end;
+  gap: 2px;
+}
+.mini i {
+  background: var(--bar);
+  border-radius: 2px 2px 0 0;
+  flex: 1;
+}
+.counts {
+  gap: 5px;
+}
+.counts > span {
+  gap: 4px;
+  background: var(--tint);
+  font-size: 0.83rem;
+  padding: 3px 6px;
+  border-radius: 6px;
+  font-weight: 560;
+}
+footer {
+  color: var(--muted);
+  font-size: 0.88rem;
+  padding: 22px 0 32px;
+  gap: 10px;
+}
+.data {
+  padding: 0;
+  overflow: hidden;
+}
+.filters label {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.filters label > svg {
+  position: absolute;
+  left: 10px;
+  color: var(--muted);
+}
+.filters input {
+  width: 225px;
+  padding-left: 32px;
+}
+.filters select {
+  height: 35px;
+}
+.scroll {
+  overflow: auto;
+  max-height: 65vh;
+}
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+  font: 400 0.87rem var(--mono);
+  min-width: 100%;
+}
+td,
+th {
+  background: white;
+  white-space: nowrap;
+  border-top: 1px solid #eceef4;
+  padding: 4px 12px;
+  max-width: 360px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+thead th {
+  position: sticky;
+  top: 0;
+  background: #f6f7fb;
+  z-index: 2;
+}
+th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  text-align: center;
+  border-right: 1px solid var(--line);
+}
+thead th:first-child {
+  z-index: 3;
+}
+th button {
+  font-size: 0.87rem;
+  padding: 0 6px;
+  min-height: 34px;
+  border: 0;
+}
+th button.subtle {
+  padding: 0 3px;
+}
+td svg {
+  vertical-align: -2px;
+  margin-right: 6px;
+}
+td[class]:not([class='']) {
+  background: var(--tint);
+}
+tbody tr {
+  cursor: pointer;
+}
+tbody tr:hover td {
+  background: #f2f0ff;
+}
+.end {
+  justify-content: flex-end;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+#paging {
+  margin: 0;
+  border-top: 1px solid var(--line);
+  padding: 10px 20px;
+  color: var(--muted);
+  font-size: 0.89rem;
+}
+.cleanup {
+  grid-template-columns: 1.2fr 1fr;
+  align-items: start;
+}
+.step {
+  gap: 13px;
+  padding-block: 17px;
+  border-bottom: 1px solid #ebeef5;
+  cursor: pointer;
+  align-items: flex-start;
+}
+.step p,
+.preview p,
+.cleanup p,
+dialog p {
+  font-size: 0.94rem;
+  margin-top: 6px;
+}
+.step input {
+  width: 17px;
+  height: 17px;
+  margin: 1px 0 0;
+  accent-color: var(--blue);
+  flex: none;
+}
+.step b,
+.value b {
+  font-weight: 600;
+}
+.cleanup .card > p {
+  margin-top: 18px;
+}
+.before {
+  font-size: 1.55rem;
+  color: var(--muted);
+  margin-top: 21px;
+  letter-spacing: -0.04em;
+}
+.before b {
+  color: var(--blue);
+}
+.value {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font-size: 0.92rem;
+}
+.preview button {
+  width: 100%;
+  margin-top: 22px;
+}
+dialog {
+  width: min(520px, 93vw);
+  max-height: 88dvh;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: 17px;
+  padding: 22px 25px;
+  color: var(--ink);
+  box-shadow: 0 18px 65px #19133632;
+}
+dialog::backdrop {
+  background: #16153878;
+  backdrop-filter: blur(3px);
+}
+dialog h2,
+dialog label {
+  overflow-wrap: anywhere;
+}
+dialog .bar {
+  margin-bottom: 12px;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+  margin-top: 12px;
+}
+dt {
+  font-size: 0.86rem;
+}
+dd {
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.separator {
+  margin-top: 18px;
+}
+#cells {
+  display: grid;
+  gap: 12px;
+  max-height: 49vh;
+  overflow: auto;
+  padding: 6px;
+  margin-top: 9px;
+}
+#cells label {
+  display: grid;
+  gap: 6px;
+  font-weight: 550;
+  font-size: 0.9rem;
+}
+textarea {
+  font: 400 0.95rem var(--mono);
+  resize: vertical;
+  width: 100%;
+  min-height: 37px;
+}
+#editError {
+  color: var(--red);
+}
+#status {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  background: #182038;
+  color: white;
+  padding: 13px 18px;
+  font-size: 0.94rem;
+  max-width: 94vw;
+  width: max-content;
+  box-shadow: 0 10px 30px #18203831;
+  border-radius: 10px;
+  pointer-events: none;
+  opacity: 0;
+}
+#status.active {
+  opacity: 1;
+}
+#status.error {
+  background: #923046;
+}
+#drop {
+  position: fixed;
+  display: grid;
+  place-items: center;
+  z-index: 3;
+  background: #f6f7fff2;
+  color: var(--blue);
+  font-size: 1.4rem;
+  font-weight: 600;
+  inset: 16px;
+  border-radius: 16px;
+  border: 2px dashed var(--blue);
+  text-align: center;
+  pointer-events: none;
+}
+main[aria-busy='true'] {
+  pointer-events: none;
+  opacity: 0.68;
+}
+@media (max-width: 1090px) {
+  .shell {
+    width: 94%;
+  }
+  .overview {
+    gap: 14px;
+    grid-template-columns: minmax(0, 1.85fr) minmax(290px, 1fr);
+  }
+  .cleanup {
+    grid-template-columns: 1.1fr 1fr;
+  }
+  .card:not(.profiles, .data) {
+    padding: 17px;
+  }
+  .top {
+    gap: 24px;
+  }
+  .axes {
+    gap: 9px;
+  }
+  .axis {
+    gap: 6px;
+  }
+  .axis select {
+    padding-left: 8px;
+    font-size: 0.81rem;
+  }
+  .columns {
+    padding-inline: 18px;
+    grid-template-columns: minmax(0, 1.25fr) 1fr 1.25fr 0.84fr 0.85fr 1.1fr 14px;
+    gap: 9px;
+  }
+}
+@media (max-width: 910px) {
+  .overview {
+    grid-template-columns: 1fr;
+  }
+  .quality {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 6px 25px;
+  }
+  .quality .bar {
+    grid-column: 1;
+  }
+  .health {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .findings {
+    grid-column: 2;
+    grid-row: 1/4;
+    border: 0;
+    padding: 0;
+  }
+  .review {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .top {
+    gap: 14px;
+  }
+  .logo {
+    font-size: 1.36rem;
+  }
+  nav {
+    gap: 2px;
+  }
+  nav button {
+    font-size: 0.9rem;
+    padding-inline: 9px;
+  }
+  #tools {
+    gap: 2px;
+  }
+  #tools button.primary {
+    margin-left: 5px;
+  }
+  .columns {
+    grid-template-columns: minmax(0, 1.5fr) 1fr 1fr 0.95fr 1.15fr 14px;
+  }
+  .columns > :nth-child(5) {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .shell {
+    width: calc(100% - 32px);
+  }
+  .top {
+    height: auto;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 9px 6px;
+    padding: 10px 0;
+  }
+  .logo {
+    gap: 7px;
+    font-size: 1.24rem;
+  }
+  .logo svg {
+    width: 29px;
+    height: 29px;
+  }
+  nav {
+    grid-column: 1/-1;
+    grid-row: 2;
+    justify-content: space-between;
+    height: auto;
+  }
+  nav button {
+    flex: 1;
+    padding-inline: 4px;
+    gap: 6px;
+  }
+  #tools button {
+    font-size: 0.86rem;
+    padding: 0 6px;
+    gap: 5px;
+  }
+  #tools button.primary {
+    padding-inline: 10px;
+  }
+  #headline {
+    margin: 21px 0 17px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  h1 {
+    font-size: 1.53rem;
+  }
+  .file .flex {
+    gap: 8px;
+  }
+  .file {
+    max-width: 100%;
+  }
+  #headline p {
+    font-size: 0.85rem;
+  }
+  #headline button {
+    padding: 0 9px;
+    font-size: 0.87rem;
+    gap: 6px;
+  }
+  .columns {
+    padding-inline: 12px;
+    gap: 8px;
+    grid-template-columns: minmax(0, 1.5fr) 1fr 0.92fr 14px;
+  }
+  .columns > :nth-child(3),
+  .columns > :nth-child(6) {
+    display: none;
+  }
+  .colname {
+    font-size: 0.83rem;
+  }
+  .profiles .bar,
+  .data > .bar {
+    padding: 10px 13px;
+  }
+  .data > .bar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .filters label {
+    flex: 1;
+    min-width: 0;
+  }
+  .filters input {
+    width: 100%;
+  }
+  .filters select {
+    max-width: 47%;
+  }
+  .bar h2,
+  h2 {
+    font-size: 1.07rem;
+  }
+  .switch button {
+    font-size: 0.82rem;
+    padding-inline: 8px;
+    gap: 4px;
+  }
+  .axis {
+    display: grid;
+    gap: 5px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .axes {
+    align-items: end;
+  }
+  #legend {
+    gap: 7px 11px;
+    font-size: 0.8rem;
+  }
+  #legend bdi {
+    max-width: 95px;
+  }
+  #plotArea {
+    height: 210px;
+  }
+  #legend strong {
+    font-size: 0.78rem;
+  }
+  .quality {
+    display: flex;
+    gap: 0;
+  }
+  .health {
+    padding: 9px 0 15px;
+  }
+  .ring {
+    width: 80px;
+  }
+  .ring b {
+    font-size: 1.15rem;
+  }
+  .findings {
+    border-top: 1px solid var(--line);
+    padding: 7px 0;
+  }
+  footer {
+    font-size: 0.79rem;
+  }
+}
+@media (max-width: 510px) {
+  #tools button.primary svg,
+  .switch svg {
+    display: none;
+  }
+  .card:not(.profiles, .data) {
+    padding: 14px;
+  }
+  .axes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 12px 0;
+  }
+  .axis {
+    display: flex;
+    align-items: center;
+  }
+  .axis:last-child {
+    grid-column: 1/-1;
+  }
+  .axis select {
+    font-size: 0.84rem;
+  }
+  .bar {
+    gap: 5px;
+  }
+  .profiles .bar button {
+    font-size: 0.81rem;
+  }
+  .columns.head {
+    font-size: 0.78rem;
+  }
+  .chip {
+    font-size: 0.78rem;
+    padding: 4px 6px;
+  }
+  dialog {
+    padding: 16px;
+  }
+}
+@media (max-width: 380px) {
+  .shell {
+    width: calc(100% - 20px);
+  }
+  nav button svg,
+  #headline button svg,
+  .chip svg {
+    display: none;
+  }
+  .logo {
+    font-size: 1.1rem;
+  }
+  .logo svg {
+    width: 25px;
+  }
+  #tools button.primary {
+    padding-inline: 6px;
+  }
+  .bar h2 {
+    font-size: 0.99rem;
+  }
+  .switch button {
+    padding-inline: 6px;
+    font-size: 0.78rem;
+  }
+  .profiles .bar h2 small {
+    display: none;
+  }
+  .columns {
+    grid-template-columns: minmax(0, 1.5fr) 0.9fr 0.85fr 14px;
+  }
+}
+@media (pointer: coarse) {
+  button,
+  button.icon,
+  .switch button,
+  select,
+  input:not([type='checkbox']),
+  .filters select,
+  th button,
+  nav button,
+  .finding,
+  .review {
+    min-height: 44px;
+  }
+  button.icon {
+    width: 44px;
+  }
+  input,
+  textarea {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button,
+  a {
+    transition: none;
+  }
+}
+</style>
+</head>
+<body>
+<header>
+<div class="shell top">
+  <div class="logo"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
+    <rect width="36" height="36" rx="10" fill="#5248dd"/><path d="M7 8h16l-4 5H7z" fill="#cbcaff"/><path d="M7 15.5h23l-4 5H7z" fill="white"/><path d="M7 23h17l-4 5H7z" fill="#aee7fc"/>
+  </svg>Rowloom</div>
+  <nav id="nav"></nav>
+  <div id="tools" class="flex"></div>
+</div>
+</header>
+<main class="shell">
+  <noscript>Please enable JavaScript to work with the file in this browser.</noscript>
+  <div id="headline"></div>
+  <div id="view"></div>
+</main>
+<footer class="shell" id="footer"></footer>
+<input id="file" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" hidden>
+<dialog id="dialog" aria-labelledby="title"></dialog>
+<div id="drop" hidden></div>
+<div id="status" role="status" aria-live="polite"></div>
+<script type="application/json" id="example">"distance_km,duration_min,ride_type,trip_date,avg_bpm,elevation_m,district,ride_id\n13.05,39.2,Commute,2026-04-01,112,78,West,BT-1001\n4.70,39.0,Leisure,2026-04-01,116,58,Central,BT-1002\n8.45,20.6,Training,2026-04-01,,69,Central,BT-1003\n6.64,26.1,Commute,2026-04-01,n/a,64,East,BT-1004\n9.69,45.3,Leisure,2026-04-02,130,84,West,BT-1005\n8.42,24.7,Training,2026-04-02,145,62,North,BT-1006\n4.23,17.6,Commute,2026-04-02,113,39,East,BT-1007\n5.95,32.6,Leisure,2026-04-02,126,50,East,BT-1008\n10.28,25.3,Training,2026-04-03,134,83,North,BT-1009\n12.98,43.4,Commute,2026-04-03,116,96,North,BT-1010\n4.79,36.1,Leisure,2026-04-03,130,35,North,BT-1011\n6.97,21.3,Training,2026-04-03,145,73,East,BT-1012\n5.53,29.4,Commute,2026-04-04,104,47,Central,BT-1013\n6.47,34.5,Leisure,2026-04-04,128,70,  West ,BT-1014\n8.80,21.2,Training,2026-04-04,142,65,Central,BT-1015\n6.21,30.2,Commute,2026-04-04,113,58,North,BT-1016\n2.93,9.6,Leisure,2026-04-05,132,43,West,BT-1017\n12.97,33.1,Training,2026-04-05,151,90,West,BT-1018\n10.44,35.1,Commute,2026-04-05,112,70,Central,BT-1019\n7.74,40.0,Leisure,2026-04-05,135,348,East,BT-1020\n9.32,24.9,Training,2026-04-06,143,60,Central,BT-1021\n8.77,,Commute,2026-04-06,102,62,East,BT-1022\n7.36,40.6,Leisure,2026-04-06,120,80,North,BT-1023\n6.15,15.4,Training,2026-04-06,131,56,West,BT-1024\n1.13,3.9,Commute,2026-04-07,101,8,North,BT-1025\n7.34,33.2,Leisure,2026-04-07,128,54,East,BT-1026\n12.85,32.9,Training,2026-04-07,152,106,West,BT-1027\n6.86,34.4,Commute,2026-04-07,103,65,North,BT-1028\n2.81,13.6,Leisure,2026-04-08,133,42,North,BT-1029\n10.04,23.0,Training,2026-04-08,142,78,Central,BT-1030\n8.86,38.4,Commute,2026-04-08,105,76,North,BT-1031\n8.16,36.9,Leisure,2026-04-08,122,78,West,BT-1032\n8.63,28.4,Training,2026-04-09,147,66,East,BT-1033\n5.49,27.0,Commute,2026-04-09,110,48,West,BT-1034\n8.25,43.5,Leisure,2026-04-09,118,63,East,BT-1035\n4.70,39.0,Leisure,2026-04-01,116,58,Central,BT-1002\n10.80,24.6,Training,2026-04-09,134,80,West,BT-1036\n5.23,17.3,Commute,2026-04-10,116,36,North,BT-1037\n12.36,67.2,Leisure,2026-04-10,123,107,West,BT-1038\n9.86,20.1,Training,2026-04-10,137,90,East,BT-1039\n4.25,16.9,Commute,2026-04-10,108,37,North,BT-1040\n6.39,46.6,Leisure,2026-04-11,125,72,,BT-1041\n10.29,23.3,Training,2026-04-11,143,70,Central,BT-1042\n11.97,85,Commute,2026-04-11,119,96,Central,BT-1043\n4.57,32.4,Leisure,2026-04-11,115,52,North,BT-1044\n11.49,30.1,Training,2026-04-12,144,93,East,BT-1045\n7.28,27.6,Commute,2026-04-12,105,44,North,BT-1046\n8.31,46.7,Leisure,2026-04-12,134,66,Central,BT-1047\n8.94,24.0,Training,2026-04-12,147,59,North,BT-1048\n9.14,32.0,Commute,2026-04-13,102,58,West,BT-1049\n11.47,60.2,Leisure,2026-04-13,124,81,West,BT-1050\n9.88,29.9,Training,2026-04-13,138,82,Central,BT-1051\n7.64,26.6,Commute,2026-04-13,119,70,West,BT-1052\n7.83,36.1,Leisure,2026-04-14,120,77,North,BT-1053\n6.58,21.0,Training,2026-04-14,131,61,East,BT-1054\n4.78,18.5,Commute,2026-04-14,97,48,West,BT-1055\n11.48,46.6,Leisure,2026-04-14,122,91,East,BT-1056\n10.69,32.1,Training,2026-04-15,152,80,East,BT-1057\n6.95,28.7,Commute,2026-04-15,111,66,Central,BT-1058\n6.59,43.9,Leisure,2026-04-15,117,55,East,BT-1059\n13.18,32.3,Training,2026-04-15,146,,East,BT-1060\n10.14,43.5,Commute,2026-04-16,109,73,West,BT-1061\n8.43,56.8,Leisure,2026-04-16,122,77,North,BT-1062\n9.62,21.9,Training,2026-04-16,n/a,73,Central,BT-1063\n10.71,36.9,Commute,2026-04-16,102,78,Central,BT-1064\n11.94,62.9,Leisure,2026-04-17,122,103,North,BT-1065\n4.51,10.4,Training,2026-04-17,143,42,North,BT-1066\n8.15,36.6,Commute,2026-04-17,105,67,East,BT-1067\n8.42,24.7,Training,2026-04-02,145,62,North,BT-1006\n4.05,24.1,Leisure,2026-04-17,130,56,East,BT-1068\n3.07,6.9,Training,2026-04-18,154,27,West,BT-1069\n6.62,22.9,Commute,2026-04-18,105,65,East,BT-1070\n3.77,23.1,Leisure,2026-04-18,112,46,Central,BT-1071\n14.84,33.9,Training,2026-04-18,138,98,East,BT-1072\n3.63,8.3,Commute,2026-04-19,100,41,North,BT-1073\n7.75,43.0,Leisure,2026-04-19,112,81,North,BT-1074\n9.89,30.7,Training,2026-04-19,131,81,West,BT-1075\n6.73,31.8,Commute,2026-04-19,110,70,Central,BT-1076\n7.06,43.3,Leisure,2026-04-20,126,70,North,BT-1077\n7.16,20.5,Training,2026-04-20,143,43,East,BT-1078\n,42.0,Commute,2026-04-20,95,69,North,BT-1079\n8.51,48.9,Leisure,2026-04-20,131,64,West,BT-1080\n4.16,12.4,Training,2026-04-21,152,55,North,BT-1081\n5.62,15.6,Commute,2026-04-21,95,70,North,BT-1082\n6.67,37.5,Leisure,2026-04-21,129,62,Central,BT-1083\n8.25,21.1,Training,2026-04-21,132,82,East,BT-1084\n7.43,28.9,Commute,2026-04-22,109,61,West,BT-1085\n6.21,30.6,Leisure,2026-04-22,123,54,North,BT-1086\n10.00,31.5,Training,2026-04-22,138,86,East,BT-1087\n8.05,30.0,Commute,2026-04-22,119,49,East,BT-1088\n8.03,49.0,Leisure,2026-04-23,120,61,Central,BT-1089\n10.90,25.0,Training,2026-04-23,150,80,North,BT-1090\n7.16,35.3,Commute,2026-04-23,117,70,East,BT-1091\n12.86,71.4,Leisure,2026-04-23,122,98,East,BT-1092\n9.24,18.9,Training,2026-04-24,141,58,East,BT-1093\n5.93,23.0,Commute,2026-04-24,95,40,North,BT-1094\n5.06,21.3,Leisure,2026-04-24,122,65,North,BT-1095\n7.47,18.3,Training,2026-04-24,145,76,West,BT-1096\n7.02,18.4,Commute,2026-04-25,111,43,North,BT-1097\n4.78,22.0,Leisure,2026-04-25,,42,North,BT-1098\n4.29,12.9,Training,2026-04-25,144,43,West,BT-1099\n12.98,43.4,Commute,2026-04-03,116,96,North,BT-1010\n7.79,28.0,Commute,2026-04-25,114,68,North,BT-1100\n3.02,30.8,Leisure,2026-04-26,137,341,East,BT-1101\n11.67,29.1,Training,2026-04-26,138,80,East,BT-1102\n6.93,35.3,Commute,2026-04-26,110,54,East,BT-1103\n6.42,50.5,Leisure,2026-04-26,132,66,West,BT-1104\n10.67,30.4,Training,2026-04-27,131,98,East,BT-1105\n7.30,21.3,Commute,2026-04-27,97,56,Central,BT-1106\n5.61,29.9,Leisure,2026-04-27,137,50,  West ,BT-1107\n9.42,25.8,Training,2026-04-27,148,88,Central,BT-1108\n10.31,35.5,Commute,2026-04-28,97,71,North,BT-1109\n8.00,40.2,Leisure,2026-04-28,134,64,East,BT-1110\n7.87,21.7,Training,2026-04-28,148,72,West,BT-1111\n6.57,16.6,Commute,2026-04-28,110,67,West,BT-1112\n3.32,12.6,Leisure,2026-04-29,122,39,North,BT-1113\n6.34,17.1,Training,2026-04-29,138,71,East,BT-1114\n12.11,51.7,Commute,2026-04-29,106,97,Central,BT-1115\n5.29,38.0,Leisure,2026-04-29,118,57,East,BT-1116\n13.27,,Training,2026-04-30,130,103,North,BT-1117\n7.87,37.0,Commute,2026-04-30,99,62,West,BT-1118\n4.13,31.9,Leisure,2026-04-30,137,27,East,BT-1119\n7.80,20.5,Training,2026-04-30,142,57,West,BT-1120\n11.14,35.5,Commute,2026-05-01,105,81,North,BT-1121\n3.69,22.4,Leisure,2026-05-01,n/a,23,Central,BT-1122\n8.64,24.2,Training,2026-05-01,147,63,East,BT-1123\n7.67,18.9,Commute,2026-05-01,102,65,Central,BT-1124\n8.82,41.2,Leisure,2026-05-02,120,69,West,BT-1125\n9.41,24.6,Training,2026-05-02,134,65,North,BT-1126\n6.01,31.1,Commute,2026-05-02,107,65,West,BT-1127\n4.30,24.4,Leisure,2026-05-02,118,57,North,BT-1128\n9.91,26.5,Training,2026-05-03,132,74,North,BT-1129\n7.23,26.0,Commute,2026-05-03,106,75,Central,BT-1130\n3.75,19.4,Leisure,2026-05-03,128,52,Central,BT-1131\n6.47,34.5,Leisure,2026-04-04,128,70,  West ,BT-1014\n6.98,22.0,Training,2026-05-03,133,45,Central,BT-1132\n7.50,33.5,Commute,2026-05-04,111,71,North,BT-1133\n7.52,52.5,Leisure,2026-05-04,113,52,North,BT-1134\n6.20,23.7,Training,2026-05-04,151,55,North,BT-1135\n6.07,19.1,Commute,2026-05-04,113,51,,BT-1136\n6.33,32.5,Leisure,2026-05-05,112,64,West,BT-1137\n9.23,24.9,Training,2026-05-05,142,86,Central,BT-1138\n4.07,11.7,Commute,2026-05-05,106,56,West,BT-1139\n3.56,29.2,Leisure,2026-05-05,125,34,East,BT-1140\n5.21,21.4,Training,2026-05-06,128,56,West,BT-1141\n8.23,86,Commute,2026-05-06,98,80,North,BT-1142\n9.75,45.0,Leisure,2026-05-06,136,91,West,BT-1143\n7.42,17.1,Training,2026-05-06,132,79,North,BT-1144\n5.23,18.1,Commute,2026-05-07,111,58,Central,BT-1145\n4.32,23.0,Leisure,2026-05-07,118,48,Central,BT-1146\n11.21,26.7,Training,2026-05-07,141,83,East,BT-1147\n9.13,34.6,Commute,2026-05-07,98,75,East,BT-1148\n10.86,50.5,Leisure,2026-05-08,127,97,North,BT-1149\n6.19,13.0,Training,2026-05-08,131,72,West,BT-1150\n4.03,14.5,Commute,2026-05-08,112,30,West,BT-1151\n5.09,19.3,Leisure,2026-05-08,137,64,East,BT-1152\n10.64,23.0,Training,2026-05-09,151,66,East,BT-1153\n8.46,31.9,Commute,2026-05-09,118,54,North,BT-1154\n8.68,49.9,Leisure,2026-05-09,124,,North,BT-1155\n11.23,29.2,Training,2026-05-09,131,75,East,BT-1156\n10.68,35.5,Commute,2026-05-10,119,66,East,BT-1157\n7.92,43.3,Leisure,2026-05-10,132,69,West,BT-1158\n5.00,18.0,Training,2026-05-10,139,50,Central,BT-1159\n5.57,18.7,Commute,2026-05-10,118,66,West,BT-1160\n9.63,48.5,Leisure,2026-05-11,132,79,North,BT-1161\n7.22,16.4,Training,2026-05-11,153,60,East,BT-1162\n3.51,17.5,Commute,2026-05-11,104,25,East,BT-1163\n12.97,33.1,Training,2026-04-05,151,90,West,BT-1018\n5.44,30.7,Leisure,2026-05-11,131,68,West,BT-1164\n8.34,22.5,Training,2026-05-12,148,58,North,BT-1165\n8.77,39.8,Commute,2026-05-12,104,54,West,BT-1166\n5.67,24.8,Leisure,2026-05-12,130,58,Central,BT-1167\n10.30,26.2,Training,2026-05-12,152,88,Central,BT-1168\n3.95,19.3,Commute,2026-05-13,114,39,West,BT-1169\n8.64,37.6,Leisure,2026-05-13,115,56,North,BT-1170\n10.55,27.2,Training,2026-05-13,135,76,North,BT-1171\n5.65,23.0,Commute,2026-05-13,111,65,West,BT-1172\n4.46,24.9,Leisure,2026-05-14,113,49,East,BT-1173\n,27.8,Training,2026-05-14,135,96,East,BT-1174\n6.16,31.5,Commute,2026-05-14,103,48,West,BT-1175\n1.38,6.1,Leisure,2026-05-14,115,26,North,BT-1176\n7.51,20.5,Training,2026-05-15,139,45,North,BT-1177\n7.17,33.5,Commute,2026-05-15,109,69,East,BT-1178\n4.64,20.0,Leisure,2026-05-15,127,43,West,BT-1179\n4.45,19.6,Training,2026-05-15,144,30,Central,BT-1180\n7.65,30.7,Commute,2026-05-16,n/a,74,Central,BT-1181\n7.72,36.6,Leisure,2026-05-16,112,345,Central,BT-1182\n8.98,24.1,Training,2026-05-16,136,74,Central,BT-1183\n10.07,33.9,Commute,2026-05-16,97,81,North,BT-1184\n9.00,57.2,Leisure,2026-05-17,126,88,Central,BT-1185\n10.74,26.3,Training,2026-05-17,139,71,East,BT-1186\n8.23,31.6,Commute,2026-05-17,96,65,North,BT-1187\n2.32,19.4,Leisure,2026-05-17,130,20,Central,BT-1188\n6.79,17.5,Training,2026-05-18,132,57,North,BT-1189\n8.62,36.6,Commute,2026-05-18,110,81,West,BT-1190\n8.86,51.8,Leisure,2026-05-18,137,79,North,BT-1191\n13.22,37.0,Training,2026-05-18,140,100,West,BT-1192\n7.80,26.1,Commute,2026-05-19,,50,East,BT-1193\n4.92,32.7,Leisure,2026-05-19,118,55,East,BT-1194\n7.08,24.9,Training,2026-05-19,143,75,Central,BT-1195\n8.77,,Commute,2026-04-06,102,62,East,BT-1022\n7.00,27.7,Commute,2026-05-19,102,71,Central,BT-1196\n5.13,27.4,Leisure,2026-05-20,116,54,Central,BT-1197\n14.39,37.2,Training,2026-05-20,131,99,West,BT-1198\n5.28,13.5,Commute,2026-05-20,117,46,Central,BT-1199\n7.69,46.1,Leisure,2026-05-20,115,57,  West ,BT-1200\n6.14,17.7,Training,2026-05-21,132,60,East,BT-1201\n7.31,25.1,Commute,2026-05-21,115,67,Central,BT-1202\n5.70,23.4,Leisure,2026-05-21,119,53,West,BT-1203\n7.02,20.8,Training,2026-05-21,152,76,East,BT-1204\n1.27,11.6,Commute,2026-05-22,97,29,Central,BT-1205\n12.63,69.5,Leisure,2026-05-22,136,108,West,BT-1206\n7.36,20.3,Training,2026-05-22,148,59,East,BT-1207\n3.68,15.6,Commute,2026-05-22,105,55,East,BT-1208\n8.03,55.8,Leisure,2026-05-23,124,81,West,BT-1209\n8.46,25.4,Training,2026-05-23,130,77,West,BT-1210\n5.54,18.2,Commute,2026-05-23,110,40,North,BT-1211\n8.08,,Leisure,2026-05-23,123,79,North,BT-1212\n6.79,12.9,Training,2026-05-24,132,72,West,BT-1213\n4.36,22.3,Commute,2026-05-24,113,34,North,BT-1214\n7.88,35.3,Leisure,2026-05-24,129,76,West,BT-1215\n7.98,22.4,Training,2026-05-24,146,75,East,BT-1216\n8.60,33.6,Commute,2026-05-25,102,73,Central,BT-1217\n5.01,25.4,Leisure,2026-05-25,121,60,West,BT-1218\n10.13,28.5,Training,2026-05-25,135,65,North,BT-1219\n8.18,23.9,Commute,2026-05-25,118,49,North,BT-1220\n9.03,44.6,Leisure,2026-05-26,131,60,Central,BT-1221\n8.05,25.8,Training,2026-05-26,138,63,West,BT-1222\n9.28,26.9,Commute,2026-05-26,120,89,North,BT-1223\n8.42,51.4,Leisure,2026-05-26,129,65,East,BT-1224\n9.20,26.1,Training,2026-05-27,146,75,East,BT-1225\n4.14,20.0,Commute,2026-05-27,99,30,West,BT-1226\n6.56,29.2,Leisure,2026-05-27,113,68,North,BT-1227\n7.34,33.2,Leisure,2026-04-07,128,54,East,BT-1026\n7.16,19.4,Training,2026-05-27,145,47,Central,BT-1228\n8.24,24.7,Commute,2026-05-28,113,69,Central,BT-1229\n11.26,66.4,Leisure,2026-05-28,112,92,Central,BT-1230\n5.88,12.8,Training,2026-05-28,132,46,,BT-1231\n8.10,29.9,Commute,2026-05-28,102,74,North,BT-1232\n9.02,42.9,Leisure,2026-05-29,136,86,West,BT-1233\n6.98,15.1,Training,2026-05-29,135,44,Central,BT-1234\n8.76,26.9,Commute,2026-05-29,102,84,North,BT-1235\n3.67,26.0,Leisure,2026-05-29,117,28,West,BT-1236\n9.53,30.6,Training,2026-05-30,153,65,North,BT-1237\n10.04,40.5,Commute,2026-05-30,96,83,Central,BT-1238\n9.23,49.5,Leisure,2026-05-30,112,85,West,BT-1239\n15.37,37.3,Training,2026-05-30,n/a,121,Central,BT-1240\n7.17,87,Commute,2026-05-31,114,44,North,BT-1241\n9.33,45.5,Leisure,2026-05-31,127,65,West,BT-1242\n9.35,19.4,Training,2026-05-31,137,67,West,BT-1243\n9.52,44.0,Commute,2026-05-31,107,71,North,BT-1244\n4.83,32.2,Leisure,2026-06-01,131,55,East,BT-1245\n6.95,21.3,Training,2026-06-01,130,44,North,BT-1246\n4.04,11.7,Commute,2026-06-01,110,42,West,BT-1247\n2.55,18.5,Leisure,2026-06-01,127,16,West,BT-1248\n11.51,26.7,Training,2026-06-02,152,90,North,BT-1249\n2.53,15.7,Commute,2026-06-02,108,,East,BT-1250\n5.19,31.3,Leisure,2026-06-02,132,42,East,BT-1251\n10.27,23.1,Training,2026-06-02,141,71,Central,BT-1252\n4.35,22.7,Commute,2026-06-03,109,55,West,BT-1253\n6.22,32.3,Leisure,2026-06-03,112,72,Central,BT-1254\n9.43,25.5,Training,2026-06-03,134,81,West,BT-1255\n2.30,9.7,Commute,2026-06-03,105,49,West,BT-1256\n8.48,42.7,Leisure,2026-06-04,126,67,Central,BT-1257\n10.63,27.6,Training,2026-06-04,142,77,North,BT-1258\n9.74,37.9,Commute,2026-06-04,112,70,West,BT-1259\n10.04,23.0,Training,2026-04-08,142,78,Central,BT-1030\n5.51,33.2,Leisure,2026-06-04,126,51,West,BT-1260\n9.04,23.7,Training,2026-06-05,132,72,North,BT-1261\n7.33,26.4,Commute,2026-06-05,120,67,Central,BT-1262\n7.98,53.3,Leisure,2026-06-05,122,349,East,BT-1263\n12.21,34.7,Training,2026-06-05,133,92,Central,BT-1264\n10.85,31.4,Commute,2026-06-06,95,93,Central,BT-1265\n6.28,36.1,Leisure,2026-06-06,120,69,Central,BT-1266\n10.93,30.8,Training,2026-06-06,132,66,Central,BT-1267\n11.21,37.7,Commute,2026-06-06,102,71,North,BT-1268\n,16.7,Leisure,2026-06-07,122,16,West,BT-1269\n8.40,28.7,Training,2026-06-07,138,73,West,BT-1270\n10.56,36.3,Commute,2026-06-07,119,65,Central,BT-1271\n3.02,8.0,Leisure,2026-06-07,114,44,West,BT-1272\n7.74,20.0,Training,2026-06-08,153,79,East,BT-1273\n2.91,10.7,Commute,2026-06-08,120,47,Central,BT-1274\n5.06,28.2,Leisure,2026-06-08,125,44,West,BT-1275\n5.62,12.8,Training,2026-06-08,142,43,West,BT-1276\n11.47,37.1,Commute,2026-06-09,112,102,North,BT-1277\n5.61,40.9,Leisure,2026-06-09,134,61,West,BT-1278\n8.10,26.8,Training,2026-06-09,152,54,Central,BT-1279\n3.42,16.0,Commute,2026-06-09,110,55,West,BT-1280\n4.47,31.8,Leisure,2026-06-10,116,44,Central,BT-1281\n8.28,22.1,Training,2026-06-10,147,54,Central,BT-1282\n6.92,26.9,Commute,2026-06-10,110,62,East,BT-1283\n8.95,52.0,Leisure,2026-06-10,119,71,North,BT-1284\n4.79,10.1,Training,2026-06-11,139,62,East,BT-1285\n5.11,16.5,Commute,2026-06-11,102,31,East,BT-1286\n8.10,43.9,Leisure,2026-06-11,126,68,North,BT-1287\n11.33,34.2,Training,2026-06-11,,99,Central,BT-1288\n5.53,18.0,Commute,2026-06-12,115,48,East,BT-1289\n6.73,33.4,Leisure,2026-06-12,114,74,Central,BT-1290\n10.43,34.3,Training,2026-06-12,134,64,North,BT-1291\n5.49,27.0,Commute,2026-04-09,110,48,West,BT-1034\n8.40,41.1,Commute,2026-06-12,119,69,Central,BT-1292\n10.28,55.1,Leisure,2026-06-13,119,64,  West ,BT-1293\n10.20,26.7,Training,2026-06-13,149,88,Central,BT-1294\n3.43,12.1,Commute,2026-06-13,106,49,Central,BT-1295\n6.27,19.0,Leisure,2026-06-13,125,46,East,BT-1296\n8.38,24.3,Training,2026-06-14,133,80,Central,BT-1297\n4.99,28.2,Commute,2026-06-14,117,54,East,BT-1298\n4.96,34.2,Leisure,2026-06-14,n/a,48,North,BT-1299\n9.39,30.3,Training,2026-06-14,129,66,West,BT-1300\n6.29,23.9,Commute,2026-06-15,103,59,East,BT-1301\n7.81,43.3,Leisure,2026-06-15,132,62,Central,BT-1302\n7.82,19.4,Training,2026-06-15,138,73,Central,BT-1303\n9.59,37.9,Commute,2026-06-15,97,65,West,BT-1304\n11.31,63.2,Leisure,2026-06-16,136,71,North,BT-1305\n10.16,28.8,Training,2026-06-16,128,62,West,BT-1306\n5.23,,Commute,2026-06-16,97,64,East,BT-1307\n6.96,43.4,Leisure,2026-06-16,122,43,West,BT-1308\n10.64,22.4,Training,2026-06-17,148,100,Central,BT-1309\n8.46,28.2,Commute,2026-06-17,117,83,West,BT-1310\n5.48,32.5,Leisure,2026-06-17,122,47,East,BT-1311\n6.56,13.7,Training,2026-06-17,143,44,North,BT-1312\n9.23,32.5,Commute,2026-06-18,118,86,East,BT-1313\n9.53,50.8,Leisure,2026-06-18,132,89,North,BT-1314\n10.23,29.7,Training,2026-06-18,139,77,East,BT-1315\n8.27,28.2,Commute,2026-06-18,97,60,West,BT-1316\n7.31,45.8,Leisure,2026-06-19,113,46,North,BT-1317\n3.73,6.2,Training,2026-06-19,128,29,West,BT-1318\n13.09,40.6,Commute,2026-06-19,115,83,Central,BT-1319\n5.73,27.0,Leisure,2026-06-19,127,56,East,BT-1320\n6.35,11.9,Training,2026-06-20,134,73,Central,BT-1321\n8.27,30.7,Commute,2026-06-20,114,64,West,BT-1322\n6.97,40.6,Leisure,2026-06-20,124,61,West,BT-1323\n5.23,17.3,Commute,2026-04-10,116,36,North,BT-1037\n9.11,20.4,Training,2026-06-20,142,80,East,BT-1324\n3.69,12.1,Commute,2026-06-21,119,51,Central,BT-1325\n4.82,13.5,Leisure,2026-06-21,118,49,,BT-1326\n9.46,21.6,Training,2026-06-21,130,75,East,BT-1327\n8.42,33.0,Commute,2026-06-21,101,68,Central,BT-1328\n5.30,32.1,Leisure,2026-06-22,117,54,North,BT-1329\n6.19,17.2,Training,2026-06-22,145,38,North,BT-1330\n11.91,44.6,Commute,2026-06-22,107,104,East,BT-1331\n7.05,36.0,Leisure,2026-06-22,116,53,Central,BT-1332\n8.99,29.6,Training,2026-06-23,140,70,East,BT-1333\n8.94,26.1,Commute,2026-06-23,95,75,North,BT-1334\n4.95,20.7,Leisure,2026-06-23,114,42,North,BT-1335\n14.55,34.0,Training,2026-06-23,145,118,North,BT-1336\n11.18,44.5,Commute,2026-06-24,108,73,North,BT-1337\n3.80,27.4,Leisure,2026-06-24,123,37,North,BT-1338\n6.93,23.3,Training,2026-06-24,149,59,North,BT-1339\n9.33,78,Commute,2026-06-24,118,66,West,BT-1340\n6.58,38.8,Leisure,2026-06-25,131,59,East,BT-1341\n8.72,22.5,Training,2026-06-25,154,54,North,BT-1342\n8.98,37.0,Commute,2026-06-25,117,80,East,BT-1343\n3.77,29.7,Leisure,2026-06-25,117,342,North,BT-1344\n13.17,35.9,Training,2026-06-26,153,,West,BT-1345\n5.46,27.8,Commute,2026-06-26,107,49,North,BT-1346\n3.94,30.9,Leisure,2026-06-26,114,41,Central,BT-1347\n12.98,29.3,Training,2026-06-26,149,84,Central,BT-1348\n7.45,30.4,Commute,2026-06-27,104,74,West,BT-1349\n8.86,38.4,Leisure,2026-06-27,137,88,West,BT-1350\n10.94,24.5,Training,2026-06-27,146,100,Central,BT-1351\n11.13,36.2,Commute,2026-06-27,113,95,East,BT-1352\n7.26,41.3,Leisure,2026-06-28,128,69,North,BT-1353\n5.56,15.2,Training,2026-06-28,135,45,Central,BT-1354\n7.26,30.6,Commute,2026-06-28,102,56,North,BT-1355\n6.39,46.6,Leisure,2026-04-11,125,72,,BT-1041\n4.73,19.9,Leisure,2026-06-28,115,52,North,BT-1356\n5.04,11.4,Training,2026-06-29,128,40,West,BT-1357\n6.45,31.6,Commute,2026-06-29,n/a,63,Central,BT-1358\n3.26,24.1,Leisure,2026-06-29,114,42,East,BT-1359\n9.34,25.5,Training,2026-06-29,131,85,Central,BT-1360\n4.11,19.2,Commute,2026-06-30,119,51,West,BT-1361\n11.85,66.7,Leisure,2026-06-30,124,88,Central,BT-1362\n6.72,24.2,Training,2026-06-30,144,67,West,BT-1363\n,32.3,Commute,2026-06-30,109,70,East,BT-1364\n5.09,24.9,Leisure,2026-07-01,128,38,East,BT-1365\n6.47,18.4,Training,2026-07-01,153,63,North,BT-1366\n10.26,41.4,Commute,2026-07-01,118,80,West,BT-1367\n6.56,36.7,Leisure,2026-07-01,125,47,Central,BT-1368\n9.60,23.1,Training,2026-07-02,141,82,East,BT-1369\n9.17,27.7,Commute,2026-07-02,100,74,West,BT-1370\n11.78,68.2,Leisure,2026-07-02,122,95,West,BT-1371\n5.37,10.6,Training,2026-07-02,150,53,East,BT-1372\n7.19,30.6,Commute,2026-07-03,108,46,West,BT-1373\n9.38,46.8,Leisure,2026-07-03,136,83,North,BT-1374\n7.24,24.5,Training,2026-07-03,132,70,North,BT-1375\n10.52,45.2,Commute,2026-07-03,106,78,East,BT-1376\n9.59,53.8,Leisure,2026-07-04,114,65,East,BT-1377\n13.13,28.3,Training,2026-07-04,146,94,North,BT-1378\n9.18,32.2,Commute,2026-07-04,105,65,East,BT-1379\n6.65,35.3,Leisure,2026-07-04,114,66,Central,BT-1380\n12.83,36.8,Training,2026-07-05,131,102,West,BT-1381\n8.06,30.5,Commute,2026-07-05,95,83,Central,BT-1382\n8.33,60.4,Leisure,2026-07-05,,72,North,BT-1383\n8.60,19.4,Training,2026-07-05,144,86,West,BT-1384\n6.20,27.5,Commute,2026-07-06,117,43,East,BT-1385\n4.99,31.0,Leisure,2026-07-06,123,40,  West ,BT-1386\n5.18,20.0,Training,2026-07-06,141,32,Central,BT-1387\n11.49,30.1,Training,2026-04-12,144,93,East,BT-1045\n10.07,40.8,Commute,2026-07-06,111,93,West,BT-1388\n5.36,31.9,Leisure,2026-07-07,116,34,Central,BT-1389\n7.99,20.0,Training,2026-07-07,138,70,West,BT-1390\n5.53,25.1,Commute,2026-07-07,103,58,Central,BT-1391\n6.00,39.5,Leisure,2026-07-07,134,63,Central,BT-1392\n10.30,26.2,Training,2026-07-08,134,87,East,BT-1393\n8.74,28.5,Commute,2026-07-08,100,74,North,BT-1394\n7.26,52.3,Leisure,2026-07-08,133,66,North,BT-1395\n9.44,30.4,Training,2026-07-08,128,59,West,BT-1396\n11.86,48.3,Commute,2026-07-09,112,85,East,BT-1397\n6.44,46.6,Leisure,2026-07-09,120,47,East,BT-1398\n11.22,24.7,Training,2026-07-09,145,96,East,BT-1399\n4.71,27.2,Commute,2026-07-09,109,59,North,BT-1400\n9.66,66.6,Leisure,2026-07-10,129,66,North,BT-1401\n2.28,,Training,2026-07-10,129,48,East,BT-1402\n11.05,46.0,Commute,2026-07-10,116,67,Central,BT-1403\n9.74,47.8,Leisure,2026-07-10,113,75,West,BT-1404\n13.54,35.9,Training,2026-07-11,150,89,West,BT-1405\n12.16,38.9,Commute,2026-07-11,109,94,Central,BT-1406\n12.11,72.4,Leisure,2026-07-11,112,73,Central,BT-1407\n6.19,17.8,Training,2026-07-11,129,60,East,BT-1408\n"</script>
+<script type="module">function library(){
+const CSV_LIMITS = Object.freeze({ rows: 50_000, columns: 128, cells: 500_000 })
+
+const delimiters = new Map([
+  ['comma', ','],
+  ['semicolon', ';'],
+  ['tab', '\t'],
+  ['pipe', '|'],
+])
+const messages = {
+  DELIMITER: 'Unsupported field delimiter.',
+  INVALID_TEXT: 'Expected valid UTF-8 text without binary control characters.',
+  EMPTY: 'Expected a header and at least one data record.',
+  QUOTE: 'Incorrectly quoted field.',
+  WIDTH: 'Record width differs from the header.',
+  ROW_LIMIT: 'Too many data records.',
+  COLUMN_LIMIT: 'Too many columns.',
+  CELL_LIMIT: 'Too many data cells.',
+}
+
+function fail(code, row) {
+  const error = new Error(messages[code])
+  error.code = code
+  if (row !== undefined) error.row = row
+  throw error
+}
+
+function separator(value) {
+  const delimiter = delimiters.get(value) ?? value
+  for (const supported of delimiters.values()) if (delimiter === supported) return delimiter
+  fail('DELIMITER')
+}
+
+function* records(text, delimiter) {
+  let cursor = 0
+  let record = 0
+  while (cursor < text.length) {
+    if (text[cursor] === '\r' || text[cursor] === '\n') {
+      cursor += text[cursor] === '\r' && text[cursor + 1] === '\n' ? 2 : 1
+      continue
+    }
+    record++
+    const fields = []
+    while (true) {
+      if (fields.length >= CSV_LIMITS.columns) fail('COLUMN_LIMIT', record)
+      let value
+      if (text[cursor] === '"') {
+        const parts = []
+        while (true) {
+          const end = text.indexOf('"', cursor + 1)
+          if (end === -1) fail('QUOTE', record)
+          parts.push(text.slice(cursor + 1, end))
+          cursor = end + 1
+          if (text[cursor] !== '"') break
+          parts.push('"')
+        }
+        value = parts.join('')
+        if (cursor < text.length && ![delimiter, '\r', '\n'].includes(text[cursor])) fail('QUOTE', record)
+      } else {
+        const start = cursor
+        while (
+          cursor < text.length &&
+          text[cursor] !== delimiter &&
+          text[cursor] !== '\r' &&
+          text[cursor] !== '\n'
+        ) {
+          if (text[cursor] === '"') fail('QUOTE', record)
+          cursor++
+        }
+        value = text.slice(start, cursor)
+      }
+      fields.push(value)
+      if (text[cursor] !== delimiter) break
+      cursor++
+    }
+    yield fields
+  }
+}
+
+function detectDelimiter(text) {
+  let best = ','
+  let bestScore = -1
+  for (const delimiter of delimiters.values()) {
+    const frequency = new Map()
+    let sampleCount = 0
+    let wide = false
+    let complete = true
+    try {
+      for (const fields of records(text, delimiter)) {
+        if (fields.length > 1) frequency.set(fields.length, (frequency.get(fields.length) ?? 0) + 1)
+        if (++sampleCount === 24) break
+      }
+    } catch (error) {
+      if (error.code !== 'QUOTE' && error.code !== 'COLUMN_LIMIT') throw error
+      wide = error.code === 'COLUMN_LIMIT'
+      complete = false
+    }
+    for (const [width, count] of frequency) {
+      // Prefer consistent multi-column samples before considering frequency and width.
+      const score = (count === sampleCount && complete ? 10_000 : 0) + count * 200 + width
+      if (score > bestScore) {
+        bestScore = score
+        best = delimiter
+      }
+    }
+    if (wide && bestScore < 0) {
+      bestScore = 0
+      best = delimiter
+    }
+  }
+  return best
+}
+
+function parseCSV(text, delimiter = 'auto') {
+  if (typeof text !== 'string' || /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\uD800-\uDFFF]/u.test(text)) {
+    fail('INVALID_TEXT')
+  }
+  if (text.startsWith('\uFEFF')) text = text.slice(1)
+  delimiter = delimiter === 'auto' ? detectDelimiter(text) : separator(delimiter)
+  const parsed = records(text, delimiter)
+  const { value: headers } = parsed.next()
+  if (!headers) fail('EMPTY')
+  const rows = []
+  for (const fields of parsed) {
+    const record = rows.length + 2
+    if (fields.length !== headers.length) fail('WIDTH', record)
+    if (rows.length >= CSV_LIMITS.rows) fail('ROW_LIMIT', record)
+    if ((rows.length + 1) * headers.length > CSV_LIMITS.cells) fail('CELL_LIMIT', record)
+    rows.push(fields)
+  }
+  if (!rows.length) fail('EMPTY')
+  return { headers, rows, delimiter }
+}
+
+function safeCell(value) {
+  const trimmed = value.replace(/^[\s\u200B-\u200F\u202A-\u202E\u2060-\u206F]+/u, '')
+  const negativeNumber = /^-(?:\d+(?:[.,]\d+)?|[.,]\d+)(?:e[+-]?\d+)?$/i.test(value.trim())
+  if (/^[\t\r\n]/.test(value) || (!negativeNumber && /^[=+@\-＝＋＠－]/u.test(trimmed))) return "'" + value
+  return value
+}
+
+function serializeCSV(headers, rows, delimiter = ',', safe = true) {
+  delimiter = separator(delimiter)
+  function encode(fields) {
+    return fields
+      .map((field) => {
+        const value = safe ? safeCell(field) : field
+        if (value === '' || /[,;|\t"\r\n]/.test(value)) {
+          return '"' + value.replaceAll('"', '""') + '"'
+        }
+        return value
+      })
+      .join(delimiter)
+  }
+  return [encode(headers), ...rows.map(encode)].join('\r\n') + '\r\n'
+}
+
+const numberPattern = /^[+-]?(?:(?:0|[1-9]\d*)(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/
+const datePattern = /^(\d{4})-(\d{2})-(\d{2})$/
+
+function parseNumber(value) {
+  const text = value.trim()
+  if (!numberPattern.test(text)) return null
+  const number = Number(text)
+  return Number.isFinite(number) ? number : null
+}
+
+function isDate(value) {
+  const match = datePattern.exec(value)
+  if (!match) return false
+  const year = Number(match[1])
+  const month = Number(match[2])
+  const day = Number(match[3])
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0)
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+  return day >= 1 && day <= days[month - 1]
+}
+
+function quantile(samples, p) {
+  const index = (samples.length - 1) * p
+  const lower = samples[Math.floor(index)][0]
+  const upper = samples[Math.ceil(index)][0]
+  const weight = index % 1
+  return lower < 0 && upper > 0 ? lower * (1 - weight) + upper * weight : lower + (upper - lower) * weight
+}
+
+function mean(samples, min, max) {
+  const scale = Math.max(Math.abs(min), Math.abs(max))
+  if (scale === 0) return 0
+  let sum = 0
+  let correction = 0
+  for (const [value] of samples) {
+    const part = value / scale
+    const next = sum + part
+    correction += Math.abs(sum) >= Math.abs(part) ? sum - next + part : part - next + sum
+    sum = next
+  }
+  return Math.max(min, Math.min(max, ((sum + correction) / samples.length) * scale))
+}
+
+function numericStats(samples, markOutlier) {
+  samples.sort(([a], [b]) => a - b)
+  const min = samples[0][0]
+  const max = samples.at(-1)[0]
+  const q1 = quantile(samples, 0.25)
+  const q3 = quantile(samples, 0.75)
+  let outliers = 0
+  if (samples.length >= 4 && q1 < q3) {
+    // Halving only when necessary avoids overflow without losing subnormal IQRs.
+    const factor = Number.isFinite(1.5 * (q3 - q1)) ? 1 : 2
+    const fence = 1.5 * (q3 / factor - q1 / factor)
+    const lower = q1 / factor - fence
+    const upper = q3 / factor + fence
+    for (const [value, row] of samples) {
+      if (value / factor < lower || value / factor > upper) {
+        markOutlier(row)
+        outliers++
+      }
+    }
+  }
+  return { min, max, mean: mean(samples, min, max), median: quantile(samples, 0.5), q1, q3, outliers }
+}
+
+function profile(headers, rows) {
+  const issues = rows.map(() => ({ missing: [], invalid: [], outliers: [], duplicateOf: null }))
+  const summary = {
+    rows: rows.length,
+    columns: headers.length,
+    missing: 0,
+    invalid: 0,
+    outliers: 0,
+    duplicates: 0,
+    flagged: 0,
+  }
+  const seen = new Map()
+  for (const [index, row] of rows.entries()) {
+    const key = JSON.stringify(row)
+    if (seen.has(key)) {
+      issues[index].duplicateOf = seen.get(key)
+      summary.duplicates++
+    } else {
+      seen.set(key, index)
+    }
+  }
+
+  const columns = headers.map((name, index) => {
+    const frequencies = new Map()
+    const numbers = []
+    const dateRows = new Set()
+    let missing = 0
+    for (const [rowIndex, row] of rows.entries()) {
+      const value = row[index]
+      const text = value.trim()
+      if (!text) {
+        missing++
+        issues[rowIndex].missing.push(index)
+        continue
+      }
+      frequencies.set(value, (frequencies.get(value) ?? 0) + 1)
+      const number = parseNumber(text)
+      if (number !== null) numbers.push([number, rowIndex])
+      else if (isDate(text)) dateRows.add(rowIndex)
+    }
+
+    const nonempty = rows.length - missing
+    let type = 'text'
+    if (nonempty && numbers.length * 100 >= nonempty * 85) type = 'number'
+    else if (nonempty && dateRows.size * 100 >= nonempty * 85) type = 'date'
+
+    let invalid = 0
+    if (type !== 'text') {
+      const validRows = type === 'number' ? new Set(numbers.map(([, rowIndex]) => rowIndex)) : dateRows
+      for (const [rowIndex, row] of rows.entries()) {
+        if (row[index].trim() && !validRows.has(rowIndex)) {
+          issues[rowIndex].invalid.push(index)
+          invalid++
+        }
+      }
+    }
+    const stats =
+      type === 'number'
+        ? numericStats(numbers, (rowIndex) => issues[rowIndex].outliers.push(index))
+        : { min: null, max: null, mean: null, median: null, q1: null, q3: null, outliers: 0 }
+    summary.missing += missing
+    summary.invalid += invalid
+    summary.outliers += stats.outliers
+    return {
+      index,
+      name,
+      type,
+      missing,
+      unique: frequencies.size,
+      invalid,
+      ...stats,
+      top: [...frequencies].sort((a, b) => b[1] - a[1]).slice(0, 6),
+    }
+  })
+  summary.flagged = issues.filter(
+    (row) => row.missing.length || row.invalid.length || row.outliers.length || row.duplicateOf !== null,
+  ).length
+  return { columns, issues, summary }
+}
+
+function correlation(rows, xIndex, yIndex) {
+  const pairs = []
+  let xScale = 0
+  let yScale = 0
+  for (const row of rows) {
+    const x = parseNumber(row[xIndex] ?? '')
+    const y = parseNumber(row[yIndex] ?? '')
+    if (x === null || y === null) continue
+    pairs.push([x, y])
+    xScale = Math.max(xScale, Math.abs(x))
+    yScale = Math.max(yScale, Math.abs(y))
+  }
+  const count = pairs.length
+  if (count < 2 || !xScale || !yScale) return { r: null, count }
+
+  const [x0, y0] = pairs[0]
+  let xMean = 0
+  let yMean = 0
+  let xx = 0
+  let yy = 0
+  let xy = 0
+  for (const [i, [x, y]] of pairs.entries()) {
+    const xDiff = x - x0
+    const yDiff = y - y0
+    const sx = Number.isFinite(xDiff) ? xDiff / xScale : x / xScale - x0 / xScale
+    const sy = Number.isFinite(yDiff) ? yDiff / yScale : y / yScale - y0 / yScale
+    const dx = sx - xMean
+    const dy = sy - yMean
+    xMean += dx / (i + 1)
+    yMean += dy / (i + 1)
+    xx += dx * (sx - xMean)
+    yy += dy * (sy - yMean)
+    xy += dx * (sy - yMean)
+  }
+  if (xx <= 0 || yy <= 0) return { r: null, count }
+  return { r: Math.max(-1, Math.min(1, xy / (Math.sqrt(xx) * Math.sqrt(yy)))), count }
+}
+
+function clean(rows, { columns, issues }, steps) {
+  const seen = new Set(),
+    result = [],
+    changes = []
+  let edited = 0
+  for (let index = 0; index < rows.length; index++) {
+    const row = rows[index]
+    let next = row,
+      reason = ''
+    if (steps.invalid && issues[index].invalid.length) reason = 'invalid'
+    if (!reason && (steps.trim || steps.median)) {
+      for (let j = 0; j < row.length; j++) {
+        let value = steps.trim ? row[j].trim() : row[j]
+        if (steps.median && !value.trim() && columns[j].median != null) value = String(columns[j].median)
+        if (value !== row[j]) {
+          if (next === row) next = row.slice()
+          next[j] = value
+        }
+      }
+    }
+    if (!reason && steps.missing && next.some((s) => !s.trim())) reason = 'missing'
+    if (!reason && steps.duplicate) {
+      const key = JSON.stringify(next)
+      if (seen.has(key)) reason = 'duplicate'
+      else seen.add(key)
+    }
+    if (!reason) {
+      result.push(next)
+      if (next !== row) edited++
+    }
+    if (changes.length < 8 && (reason || next !== row)) {
+      const col = next.findIndex((v, j) => v !== row[j])
+      changes.push({ index, reason, col, before: row[col], after: next[col] })
+    }
+  }
+  return { rows: result, changes, edited, removed: rows.length - result.length }
+}
+
+return {parseCSV,serializeCSV,parseNumber,correlation,profile,clean}
+}
+const palette = ['#6357e6', '#0baba6', '#f48a41', '#d6639a', '#528ace', '#758193']
+let x = 0,
+  y = 1,
+  colorBy = -1,
+  mode = 'scatter',
+  chartPoints = []
+function resetAxes() {
+  const cols = analysis.columns,
+    nums = cols.filter((c) => c.type === 'number')
+  x = nums[0]?.index ?? 0
+  y = nums[1]?.index ?? x
+  colorBy = cols.find((c) => c.type === 'text' && c.unique > 1 && c.unique <= 5)?.index ?? -1
+  mode = nums.length < 2 ? 'hist' : 'scatter'
+}
+function ratio(value, min, max) {
+  if (max === min) return 0.5
+  const scale = Math.max(Math.abs(max), Math.abs(min))
+  return Math.max(0, Math.min(1, (value / scale - min / scale) / (max / scale - min / scale)))
+}
+function between(min, max, k) {
+  return min < 0 && max > 0 ? min * (1 - k) + max * k : min + (max - min) * k
+}
+function histogram(col, bins = 15) {
+  if (col.type !== 'number') return col.top.map(([label, n]) => ({ label, n }))
+  if (col.min === col.max) return [{ label: num(col.min), n: rows.length - col.missing - col.invalid }]
+  const bars = Array.from({ length: bins }, (_, i) => ({
+    label: `${num(between(col.min, col.max, i / bins))} – ${num(between(col.min, col.max, (i + 1) / bins))}`,
+    n: 0,
+  }))
+  for (const row of rows) {
+    const value = parseNumber(row[col.index])
+    if (value !== null) bars[Math.min(bins - 1, Math.floor(ratio(value, col.min, col.max) * bins))].n++
+  }
+  return bars
+}
+function mini(col) {
+  const bins = histogram(col),
+    max = Math.max(1, ...bins.map((b) => b.n))
+  return `<span aria-hidden="true" class="mini ${col.type}">${bins.map((b) => `<i style="height:${Math.max(3, (100 * b.n) / max)}%"></i>`).join('')}</span>`
+}
+function chartPanel() {
+  const numbers = analysis.columns.filter((c) => c.type === 'number')
+  const select = (id, val, cols, label, none = false) =>
+    `<label class="axis">${label}<select id="${id}" aria-label="${label}">${none ? `<option value="-1">${t('None', 'Нет')}</option>` : ''}${cols.map((c) => `<option value="${c.index}" ${c.index === val ? 'selected' : ''}>${esc(name(c.index))}</option>`).join('')}</select></label>`
+  const scatter = mode === 'scatter'
+  return `<div class="card plot"><div class="bar"><h2>${t('Explore', 'График')}</h2>
+  <div class="switch">${btn('scatter', t('Scatter', 'Точки'), 'points', '', `aria-pressed="${scatter}" ${numbers.length < 2 ? 'disabled' : ''}`)}
+  ${btn('hist', t('Distribution', 'Частоты'), 'hist', '', `aria-pressed="${!scatter}"`)}</div></div>
+  <div class="axes">${select('axisX', x, scatter ? numbers : analysis.columns, scatter ? 'X' : t('Column', 'Столбец'))}
+  ${scatter ? select('axisY', y, numbers, 'Y') + select('group', colorBy, analysis.columns, t('Color', 'Цвет'), true) : ''}</div>
+  <div id="plotArea"><svg id="plotSvg" role="img"></svg><div id="tip" hidden></div></div><div id="legend"></div></div>`
+}
+function paintChart() {
+  if (!$('plotArea')) return
+  const width = $('plotArea').clientWidth,
+    height = $('plotArea').clientHeight
+  const left = width < 450 ? 40 : 52,
+    right = width - 16,
+    bottom = height - 29,
+    top = 13
+  const W = right - left,
+    H = bottom - top
+  const col = analysis.columns[x],
+    yc = analysis.columns[y]
+  const scatter = mode === 'scatter'
+  const bars = scatter ? [] : histogram(col, width < 460 ? 8 : 16)
+  const limit = Math.max(1, ...bars.map((b) => b.n))
+  const ticks = width < 460 ? 3 : 5
+  const out = []
+  const label = (v, xx, yy, anchor = 'middle') =>
+    `<text x="${xx}" y="${yy}" text-anchor="${anchor}" fill="#616b80" font-family="system-ui,sans-serif" font-size="11">${esc(v)}</text>`
+  const scaleLabel = (n) =>
+    Math.abs(n) >= 1e5 || (n !== 0 && Math.abs(n) < 0.001) ? n.toExponential(1) : num(n, 1)
+  const tickValue = (c, i, n) =>
+    c.min === c.max ? (i === n / 2 ? num(c.min) : '') : scaleLabel(between(c.min, c.max, i / n))
+  const divisions = scatter ? 4 : Math.min(4, limit)
+  for (let i = 0; i <= divisions; i++) {
+    const yy = bottom - (H * i) / divisions
+    out.push(
+      `<path d="M${left} ${yy}H${right}" stroke="#dfe3ed" stroke-dasharray="${i ? '3 4' : '0'}"/>`,
+      label(scatter ? tickValue(yc, i, divisions) : num((limit * i) / divisions, 1), left - 10, yy + 4, 'end'),
+    )
+  }
+  const numeric = col.type === 'number'
+  const steps = col.max === col.min ? 2 : ticks
+  if (numeric)
+    for (let i = 0; i <= steps; i++) {
+      const xx = left + (W * i) / steps
+      if (scatter) out.push(`<path d="M${xx} ${top}V${bottom}" stroke="#eceef5"/>`)
+      out.push(
+        label(tickValue(col, i, steps), xx, height - 7, i === steps ? 'end' : i === 0 ? 'start' : 'middle'),
+      )
+    }
+  chartPoints = []
+  let legend = '',
+    description = ''
+  if (scatter) {
+    const groups = colorBy < 0 ? [] : analysis.columns[colorBy].top.slice(0, 5).map((pair) => pair[0])
+    const keys = new Set()
+    const { r, count } = correlation(rows, x, y)
+    // Bound the SVG size while computing correlation on every complete pair.
+    const step = Math.max(1, Math.ceil(count / 2500))
+    let seen = 0
+    rows.forEach((row, i) => {
+      const a = parseNumber(row[x]),
+        b = parseNumber(row[y])
+      if (a === null || b === null || seen++ % step) return
+      const xx = left + ratio(a, col.min, col.max) * W,
+        yy = bottom - ratio(b, yc.min, yc.max) * H
+      const group = colorBy < 0 ? 0 : groups.indexOf(row[colorBy])
+      const key = group < 0 ? 5 : group
+      keys.add(key)
+      chartPoints.push({ x: xx, y: yy, i })
+      out.push(
+        `<circle cx="${xx.toFixed(2)}" cy="${yy.toFixed(2)}" r="${count > 900 ? 2.7 : width < 450 ? 3.2 : 4.2}" fill="${palette[key]}" fill-opacity=".79" stroke="#fff" stroke-width=".6"/>`,
+      )
+    })
+    if (colorBy >= 0)
+      legend = [...keys]
+        .sort()
+        .map(
+          (key) =>
+            `<span><i style="background:${palette[key]}"></i><bdi>${esc(groups[key] ?? t('Other / blank', 'Остальные'))}</bdi></span>`,
+        )
+        .join('')
+    const value = r === null ? '—' : num(r, 2)
+    legend += `<strong title="${t('Pearson correlation', 'Корреляция Пирсона')}">r = ${value}</strong>`
+    description = `${name(x)} × ${name(y)} · ${count} ${t('pairs', 'пар')} · r = ${value}`
+    if (step > 1 || !count)
+      legend += `<small>${chartPoints.length} / ${count} ${t('pairs shown', 'пар на графике')}</small>`
+  } else {
+    bars.forEach(({ label: txt, n }, i) => {
+      const bw = W / bars.length,
+        xx = left + i * bw + bw * 0.08,
+        h = (n / limit) * H
+      out.push(
+        `<rect x="${xx}" y="${bottom - h}" width="${bw * 0.84}" height="${h}" rx="3" fill="#7066e6"><title>${esc(txt)} · ${n}</title></rect>`,
+      )
+      if (!numeric)
+        out.push(label(shorten(txt, Math.max(3, Math.floor(bw / 7) - 1)), xx + bw * 0.42, height - 7))
+    })
+    description = `${name(x)} · ${numeric ? t('Numeric distribution', 'Распределение чисел') : t('Top values', 'Частые значения')}`
+    legend = `<span>${esc(description)}</span><strong>n = ${rows.length - col.missing - col.invalid}</strong>`
+  }
+  const svg = $('plotSvg')
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`)
+  svg.setAttribute('aria-label', description)
+  svg.innerHTML = out.join('')
+  $('legend').innerHTML = legend
+  svg.onpointermove = scatter ? (e) => pointAt(e, false) : null
+  svg.onpointerleave = () => {
+    $('tip').hidden = true
+  }
+  svg.onclick = scatter ? (e) => pointAt(e, true) : null
+}
+function pointAt(event, open) {
+  const rect = $('plotSvg').getBoundingClientRect()
+  let closest = null,
+    dist = event.pointerType === 'touch' ? 22 : 11
+  for (const p of chartPoints) {
+    const d = Math.hypot(event.clientX - rect.left - p.x, event.clientY - rect.top - p.y)
+    if (d < dist) {
+      closest = p
+      dist = d
+    }
+  }
+  const tip = $('tip')
+  tip.hidden = !closest
+  $('plotSvg').style.cursor = closest ? 'pointer' : 'default'
+  if (!closest) return
+  if (open) {
+    tip.hidden = true
+    editRow(closest.i)
+    return
+  }
+  tip.innerHTML =
+    `<b>${t('Row', 'Строка')} ${closest.i + 1}</b>` +
+    [...new Set([x, y, colorBy])]
+      .filter((i) => i >= 0)
+      .map((i) => `<div>${esc(shorten(name(i), 20))} · ${esc(shorten(rows[closest.i][i], 22))}</div>`)
+      .join('')
+  tip.style.left = Math.max(0, Math.min(closest.x + 12, rect.width - tip.offsetWidth)) + 'px'
+  tip.style.top = Math.max(0, closest.y - tip.offsetHeight - 12) + 'px'
+}
+
+const { parseCSV, serializeCSV, profile, parseNumber, correlation, clean } = library()
+const $ = (id) => document.getElementById(id)
+const esc = (value) =>
+  String(value)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;')
+const shorten = (s, n) => (s.length <= n ? s : s.slice(0, n - 1) + '…')
+let ru = location.hash === '#ru' || (location.hash !== '#en' && navigator.language.startsWith('ru'))
+const t = (a, b) => (ru ? b : a)
+function num(n, d = 2) {
+  if (n == null) return '—'
+  let v = String(+n.toFixed(d))
+  if (n !== 0 && +v === 0) v = n.toExponential(1)
+  return ru ? v.replace('.', ',') : v
+}
+const icons = {
+  open: 'M4 14v5q0 2 2 2h12q2 0 2-2v-5M12 15V3M7 8l5-5 5 5',
+  save: 'M4 14v5q0 2 2 2h12q2 0 2-2v-5M12 3v12m-5-5 5 5 5-5',
+  grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  rows: 'M3 4h18v16H3zM3 9h18M3 14h18M10 9v11',
+  clean: 'M10 3l2.4 6.6L19 12l-6.6 2.4L10 21l-2.4-6.6L1 12l6.6-2.4zM19 2v6m-3-3h6M19 17v4m-2-2h4',
+  help: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM9 9a3 3 0 1 1 5 2.25Q12 12 12 14M12 17h.01',
+  close: 'M5 5l14 14M19 5 5 19',
+  next: 'm9 6 6 6-6 6',
+  prev: 'm15 6-6 6 6 6',
+  hist: 'M3 20h18M6 16v-5m6 5V3m6 13V7',
+  points: 'M4 4v16h16M8 14h.2M10 9h.2M13 12h.2M16 7h.2M18 10h.2M20 4h.2',
+  undo: 'M8 4 3 9l5 5M3 9h12a6 6 0 0 1 0 12h-3',
+  shield: 'M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6',
+  search: 'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM16 16l6 6',
+  missing: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM8 12h8',
+  invalid: 'M12 2 1 21h22L12 2ZM12 9v5m0 3h.01',
+  outliers: 'M2 12h5l3-9 4 18 3-9h5',
+  duplicates: 'M9 9h12v12H9zM5 15H3V3h12v2',
+  date: 'M3 5h18v16H3zM3 10h18M8 3v4m8-4v4',
+  number: 'M10 3 6 21m12-18-4 18M4 8h18M2 16h18',
+  text: 'M4 6V4h16v2M12 4v16M8 20h8',
+  arrow: 'M4 12h16m-7-7 7 7-7 7',
+  edit: 'M4 17 17 4l3 3L7 20H4zM14 7l3 3',
+}
+const svg = (key, size = 17) =>
+  `<svg aria-hidden="true" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="${key === 'points' ? 2.7 : 1.8}" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[key]}"/></svg>`
+const btn = (id, label, icon, cls = '', attrs = '') =>
+  `<button type="button" data-do="${id}" class="${cls}" ${attrs}>${icon ? svg(icon) : ''}${label}</button>`
+const iconBtn = (id, label, icon = id, attrs = '') =>
+  btn(id, '', icon, 'icon', `aria-label="${label}" title="${label}" ${attrs}`)
+const issueLabels = () => ({
+  missing: t('Missing cells', 'Пропуски'),
+  duplicates: t('Duplicate rows', 'Дубликаты строк'),
+  invalid: t('Type mismatches', 'Ошибки типа'),
+  outliers: t('Outlier cells', 'Выбросы'),
+})
+const types = () => ({ number: t('Number', 'Число'), text: t('Text', 'Текст'), date: t('Date', 'Дата') })
+const defaultSteps = () => ({ trim: true, duplicate: true })
+const modal = $('dialog')
+let query = '',
+  rows,
+  headers,
+  analysis,
+  delimiter,
+  filename,
+  sample,
+  original,
+  undoStack = [],
+  view = 'grid',
+  steps = defaultSteps(),
+  preview,
+  filtered = [],
+  issue = '',
+  page = 0,
+  sort = -1,
+  reverse = false,
+  worker = null
+const perPage = 50
+function name(i) {
+  const label = headers[i] || t('Untitled', 'Без названия')
+  return !headers[i] || headers.indexOf(headers[i]) !== headers.lastIndexOf(headers[i])
+    ? `${label} [${i + 1}]`
+    : label
+}
+function notify(text, error = false) {
+  clearTimeout(notify.timer)
+  $('status').textContent = text
+  $('status').className = error ? 'active error' : 'active'
+  notify.timer = setTimeout(() => ($('status').className = ''), error ? 6500 : 2800)
+}
+function dialog(title, body) {
+  modal.innerHTML = `<div class="bar"><h2 id="title">${title}</h2>${iconBtn('close', t('Close', 'Закрыть'))}</div>${body}`
+  modal.showModal()
+  modal.scrollTop = 0
+}
+modal.onclose = () => {
+  if (!modal.open) modal.replaceChildren()
+}
+modal.onclick = (e) => {
+  const r = modal.getBoundingClientRect()
+  if (
+    e.target === modal &&
+    (e.clientX < r.left || e.clientY < r.top || e.clientX > r.right || e.clientY > r.bottom)
+  )
+    modal.close()
+}
+const chartResize = new ResizeObserver(paintChart)
+function render() {
+  chartResize.disconnect()
+  document.documentElement.lang = t('en', 'ru')
+  document.title = t('Rowloom · CSV studio', 'Rowloom · Анализ CSV')
+  $('nav').innerHTML = Object.entries({
+    grid: t('Overview', 'Обзор'),
+    rows: t('Rows', 'Строки'),
+    clean: t('Clean up', 'Очистка'),
+  })
+    .map(([key, text]) => btn(key, text, key, '', `aria-pressed="${key === view}"`))
+    .join('')
+  $('tools').innerHTML =
+    btn('lang', ru ? 'EN' : 'RU', null, 'subtle', `aria-label="${t('Русский язык', 'Switch to English')}"`) +
+    iconBtn('help', t('Help', 'Справка')) +
+    btn('open', t('Open CSV', 'Открыть CSV'), 'open', 'primary')
+  const changed = original !== rows
+  $('headline').innerHTML =
+    `<div class="file"><div class="flex"><h1><bdi>${esc(filename)}</bdi></h1>${sample ? `<span class="badge">${t('Sample', 'Демо')}</span>` : ''}${!sample || changed ? iconBtn('reset', t('Return to demo', 'Вернуться к демо'), 'close') : ''}</div>
+ <p>${rows.length} ${t('rows', 'строк')} <i>·</i> ${headers.length} ${t('columns', 'столбцов')} <i>·</i> UTF-8 ${changed ? `<i>·</i> <b>${t('Edited', 'Изменено')}</b>` : ''}</p></div>
+ <div class="flex">${undoStack.length ? btn('undo', t('Undo', 'Отменить'), 'undo') : ''}${btn('export', t('Export', 'Экспорт'), 'save')}</div>`
+  $('drop').textContent = t('Drop a CSV or TSV file here', 'Перетащи файл CSV или TSV сюда')
+  $('footer').innerHTML =
+    `<span class="flex">${svg('shield', 15)}${t('Files stay on your device', 'Файлы остаются на устройстве')}</span><a href="https://github.com/alman002/Rowloom" rel="noreferrer" target="_blank">GitHub ↗</a>`
+  const root = $('view')
+  if (view === 'grid') {
+    root.innerHTML = `<div class="overview">${chartPanel()}${qualityPanel()}</div>` + columnPanel()
+    paintChart()
+    chartResize.observe($('plotArea'))
+  } else if (view === 'rows') {
+    root.innerHTML = rowsPanel()
+    $('search').value = query
+    renderRows()
+  } else {
+    root.innerHTML = cleanPanel()
+    updatePreview()
+  }
+}
+function switchView(next, flag = '') {
+  query = ''
+  issue = flag
+  sort = -1
+  reverse = false
+  page = 0
+  view = next
+  render()
+  window.scrollTo(0, 0)
+}
+function qualityPanel() {
+  const s = analysis.summary,
+    pass = s.rows - s.flagged,
+    percent = (100 * pass) / s.rows
+  return `<section class="card quality"><div class="bar"><h2>${t('Data quality', 'Качество данных')}</h2>${iconBtn('rules', t('How checks work', 'О проверках'), 'help')}</div>
+ <div class="health"><div class="ring" style="--pct:${percent}%"><b>${num(percent, 1)}%</b></div><div><strong>${pass} ${t('of', 'из')} ${s.rows}</strong><p>${t('rows without flags', 'строк без замечаний')}</p></div></div>
+ <div class="findings">${Object.entries(issueLabels())
+   .map(([key, label]) =>
+     btn(
+       'issue',
+       `<span class="${key}">${svg(key)}</span>${label}<b>${s[key]}</b>${svg('next', 14)}`,
+       null,
+       'finding',
+       `data-key="${key}" ${s[key] ? '' : 'disabled'}`,
+     ),
+   )
+   .join('')}</div>
+ ${btn('flagged', `${t('Review flagged rows', 'Проверить строки')} <span>${s.flagged}</span>${svg('arrow', 16)}`, null, 'review', s.flagged ? '' : 'disabled')}</section>`
+}
+function columnPanel() {
+  const labels = [
+    t('Column', 'Столбец'),
+    t('Type', 'Тип'),
+    t('Distribution', 'Распределение'),
+    t('Distinct', 'Уникальных'),
+    t('Missing', 'Пропуски'),
+    t('Issues', 'Замечания'),
+  ]
+  return `<section class="card profiles"><div class="bar"><h2>${t('Column profiles', 'Профили столбцов')} <small>${headers.length}</small></h2>${btn('rows', t('View rows', 'К строкам') + svg('arrow', 16), null, 'subtle')}</div>
+ <div class="columns head">${labels.map((label) => `<span>${label}</span>`).join('')}</div>
+ ${analysis.columns
+   .map((c) =>
+     btn(
+       'column',
+       `<span class="colname"><bdi>${esc(name(c.index))}</bdi></span>
+ <span><span class="chip ${c.type}">${svg(c.type, 14)}${types()[c.type]}</span></span>${mini(c)}<span>${c.unique}</span>
+ <span>${c.missing ? num((c.missing / rows.length) * 100, 1) + '%' : '0%'}</span><span class="counts">${
+   ['missing', 'invalid', 'outliers']
+     .filter((k) => c[k])
+     .map((k) => `<span class="${k}" title="${issueLabels()[k]}">${svg(k, 14)}${c[k]}</span>`)
+     .join('') || '—'
+ }</span>${svg('next', 15)}`,
+       null,
+       'columns',
+       `data-index="${c.index}"`,
+     ),
+   )
+   .join('')}</section>`
+}
+function details(i) {
+  const c = analysis.columns[i]
+  const stats = {
+    [t('Type', 'Тип')]: types()[c.type],
+    [t('Distinct', 'Уникальных')]: c.unique,
+    [t('Missing', 'Пропуски')]: c.missing,
+    [t('Invalid', 'Ошибка типа')]: c.invalid,
+    [t('Outliers', 'Выбросы')]: c.outliers,
+  }
+  if (c.type === 'number')
+    Object.assign(stats, {
+      Min: num(c.min),
+      Q1: num(c.q1),
+      [t('Median', 'Медиана')]: num(c.median),
+      Q3: num(c.q3),
+      Max: num(c.max),
+      [t('Mean', 'Среднее')]: num(c.mean),
+    })
+  dialog(
+    esc(name(i)),
+    `<dl>${Object.entries(stats)
+      .map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`)
+      .join('')}</dl><h3>${t('Most frequent values', 'Частые значения')}</h3>
+ ${c.top.map(([value, count]) => `<div class="value"><bdi>${esc(shorten(value, 100))}</bdi><b>${count}</b></div>`).join('') || '—'}
+ <div class="end">${btn('showDist', t('View distribution', 'Распределение'), 'hist', 'primary', `data-index="${i}"`)}</div>`,
+  )
+}
+function flagged(row) {
+  return row.duplicateOf !== null || row.missing.length || row.invalid.length || row.outliers.length
+}
+function rowsPanel() {
+  return `<section class="card data"><div class="bar"><h2>${t('Rows', 'Строки')} <small id="matches" role="status"></small></h2>
+ <div class="filters"><label>${svg('search', 16)}<input type="search" id="search" autocomplete="off" placeholder="${t('Search cells', 'Поиск по ячейкам')}" aria-label="${t('Search cells', 'Поиск по ячейкам')}"></label>
+ <select id="issue" aria-label="${t('Filter rows', 'Фильтр строк')}">${Object.entries({
+   '': t('All rows', 'Все строки'),
+   flagged: t('All flagged', 'С замечаниями'),
+   ...issueLabels(),
+ })
+   .map(([k, v]) => `<option value="${k}" ${issue === k ? 'selected' : ''}>${v}</option>`)
+   .join('')}</select></div></div>
+ <div class="scroll" tabindex="0" role="region" aria-label="${t('Data table', 'Таблица')}"><table><thead id="tableHead"></thead><tbody id="tableBody"></tbody></table></div><div id="paging" class="end"></div></section>`
+}
+function renderRows() {
+  const q = $('search').value.toLowerCase().trim()
+  filtered = []
+  for (let i = 0; i < rows.length; i++) {
+    const problem = analysis.issues[i]
+    if (
+      issue &&
+      !(issue === 'flagged'
+        ? flagged(problem)
+        : issue === 'duplicates'
+          ? problem.duplicateOf !== null
+          : problem[issue].length)
+    )
+      continue
+    if (!q || rows[i].some((v) => v.toLowerCase().includes(q))) filtered.push(i)
+  }
+  if (sort >= 0) {
+    const numeric = analysis.columns[sort].type === 'number'
+    filtered.sort((a, b) => {
+      const va = rows[a][sort],
+        vb = rows[b][sort]
+      const cmp = numeric ? (parseNumber(va) ?? Infinity) - (parseNumber(vb) ?? Infinity) : va.localeCompare(vb)
+      return reverse ? -cmp : cmp
+    })
+  }
+  $('matches').textContent = `${filtered.length} / ${rows.length}`
+  $('tableHead').innerHTML =
+    '<tr><th>#</th>' +
+    headers
+      .map(
+        (_, i) =>
+          `<th>${btn('sort', esc(shorten(name(i), 50)) + (sort === i ? (reverse ? ' ↓' : ' ↑') : ''), null, 'subtle', `data-index="${i}"`)}</th>`,
+      )
+      .join('') +
+    '</tr>'
+  const start = page * perPage
+  $('tableBody').innerHTML =
+    filtered
+      .slice(start, start + perPage)
+      .map((i) => {
+        const p = analysis.issues[i]
+        return (
+          `<tr data-do="edit" data-index="${i}"><th>${btn('edit', String(i + 1), p.duplicateOf !== null ? 'duplicates' : 'edit', p.duplicateOf !== null ? 'duplicates' : 'subtle', `data-index="${i}" aria-label="${t('Edit row', 'Изменить строку')} ${i + 1}"`)}</th>` +
+          rows[i]
+            .map((v, j) => {
+              const type = ['invalid', 'outliers', 'missing'].find((k) => p[k].includes(j))
+              return `<td class="${type || ''}" ${type ? `title="${issueLabels()[type]}"` : ''}>${type ? svg(type, 13) : ''}<bdi>${type === 'missing' ? '—' : esc(shorten(v, 90))}</bdi></td>`
+            })
+            .join('') +
+          '</tr>'
+        )
+      })
+      .join('') ||
+    `<tr><td colspan="${headers.length + 1}">${t('No matching rows', 'Ничего не найдено')}</td></tr>`
+  $('paging').innerHTML =
+    `<span>${filtered.length ? start + 1 : 0}–${Math.min(start + perPage, filtered.length)} / ${filtered.length}</span>` +
+    iconBtn('prev', t('Previous', 'Назад'), 'prev', page ? '' : 'disabled') +
+    iconBtn('next', t('Next', 'Вперёд'), 'next', start + perPage < filtered.length ? '' : 'disabled')
+}
+function editRow(i) {
+  const p = analysis.issues[i]
+  dialog(
+    `${t('Row', 'Строка')} ${i + 1}`,
+    `<p>${p.duplicateOf !== null ? t('Duplicate of row ', 'Копия строки ') + (p.duplicateOf + 1) : t('Edit a working copy. The original file stays unchanged.', 'Правки затронут только рабочую копию.')}</p>
+ <div id="cells">${rows[i]
+   .map((_, j) => {
+     const key = ['missing', 'outliers', 'invalid'].find((k) => p[k].includes(j))
+     return `<label>${esc(name(j))} ${key ? `<span class="${key}">· ${issueLabels()[key]}</span>` : ''}<textarea rows="1" id="cell${j}"></textarea></label>`
+   })
+   .join(
+     '',
+   )}</div><p id="editError" role="alert"></p><div class="end">${btn('close', t('Cancel', 'Отмена'))}${btn('commitRow', t('Save changes', 'Сохранить'), 'edit', 'primary', `data-index="${i}"`)}</div>`,
+  )
+  rows[i].forEach((v, j) => ($('cell' + j).value = v))
+}
+function commitRow(i) {
+  const nextRow = rows[i].map((v, j) => {
+    const text = $('cell' + j).value
+    return v.replace(/\r\n?/g, '\n') === text ? v : text
+  })
+  if (nextRow.some((v) => /[\0-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(v))) {
+    $('editError').textContent = t('Remove control characters.', 'Удали управляющие символы.')
+    return
+  }
+  modal.close()
+  if (nextRow.every((v, j) => v === rows[i][j])) return
+  const next = rows.slice()
+  next[i] = nextRow
+  commit(next)
+}
+function cleanPanel() {
+  const labels = {
+    trim: [
+      t('Trim whitespace', 'Убрать лишние пробелы'),
+      t('Remove spaces and line breaks at the ends of cells.', 'Удалить пробелы и переносы по краям ячеек.'),
+    ],
+    median: [
+      t('Fill numeric blanks', 'Заполнить числовые пропуски'),
+      t('Use the original median of each numeric column.', 'Взять медиану столбца до изменений.'),
+    ],
+    invalid: [
+      t('Drop type mismatches', 'Удалить строки с ошибками типа'),
+      t(
+        'Remove a whole row if a number or date is invalid.',
+        'Удалить строку целиком, если число или дата некорректны.',
+      ),
+    ],
+    missing: [
+      t('Drop rows with blanks', 'Удалить неполные строки'),
+      t('Only after filling any selected values.', 'После заполнения выбранных пропусков.'),
+    ],
+    duplicate: [
+      t('Remove duplicates', 'Убрать дубликаты'),
+      t(
+        'Keep the first copy of each identical row after edits.',
+        'Оставить первую из одинаковых строк после правок.',
+      ),
+    ],
+  }
+  return `<div class="overview cleanup"><section class="card"><h2>${t('Cleaning steps', 'Шаги очистки')}</h2>
+ ${Object.entries(labels)
+   .map(
+     ([k, [a, b]]) =>
+       `<label class="step"><input type="checkbox" data-step="${k}" ${steps[k] ? 'checked' : ''}><span><b>${a}</b><p>${b}</p></span></label>`,
+   )
+   .join('')}
+ <p>${t('Outliers alone never trigger removal. For machine learning, fit medians on training data only.', 'Выбросы сами по себе не удаляются. Для машинного обучения рассчитывай медианы только на обучающей выборке.')}</p></section>
+ <section class="card preview"><h2>${t('Preview', 'Предпросмотр')}</h2><div id="preview"></div></section></div>`
+}
+function updatePreview() {
+  preview = clean(rows, analysis, steps)
+  const { changes, removed, edited } = preview
+  const reason = {
+    duplicate: t('Duplicate', 'Дубликат'),
+    missing: t('Blank', 'Пропуск'),
+    invalid: t('Invalid type', 'Ошибка типа'),
+  }
+  $('preview').innerHTML =
+    `<div class="before">${rows.length} ${svg('arrow', 20)} <b>${preview.rows.length}</b> ${t('rows', 'строк')}</div>
+ <p>${t('Edited', 'Изменено')} · ${edited} &nbsp; ${t('Removed', 'Удалено')} · ${removed}</p>
+ ${changes.length ? `<h3>${t('First changes', 'Первые изменения')}</h3>` : ''}
+ ${changes.map((c) => `<div class="value"><b>#${c.index + 1}</b><span>${c.reason ? `${t('Remove', 'Удалить')} · ${reason[c.reason]}` : `${esc(name(c.col))} · ${esc(shorten(JSON.stringify(c.before), 24))} → ${esc(shorten(JSON.stringify(c.after), 24))}`}</span></div>`).join('')}
+ <p>${!preview.rows.length ? t('No rows would remain. Change the steps.', 'Не останется ни одной строки. Измени настройки.') : !changes.length ? t('No matching changes.', 'Нет изменений.') : t('You can undo after applying.', 'После применения можно отменить.')}</p>
+ ${btn('apply', t('Apply to copy', 'Применить к копии'), 'clean', 'primary', !preview.rows.length || !changes.length ? 'disabled' : '')}`
+}
+function commit(next) {
+  if (worker) return
+  undoStack.push(rows)
+  if (undoStack.length > 5) undoStack.shift()
+  rows = next
+  recompute()
+  notify(t('Working copy updated', 'Рабочая копия обновлена'))
+}
+function recompute() {
+  analysis = profile(headers, rows)
+  preview = null
+  resetAxes()
+  switchView('grid')
+}
+function showExport() {
+  const subset = view === 'rows' && filtered.length < rows.length
+  const empty = subset && !filtered.length
+  dialog(
+    t('Export data', 'Экспорт данных'),
+    `<p>${t('Download a copy with the source delimiter. The original file stays unchanged.', 'Скачай копию с исходным разделителем. Оригинал останется без изменений.')}</p>
+ ${empty ? `<p class="invalid">${t('No matching rows. Clear filters to export CSV.', 'Нет совпадений. Сбрось фильтры для экспорта CSV.')}</p>` : subset ? `<label class="step"><input type="checkbox" id="subset" checked><span>${t('Only matching rows', 'Только отфильтрованные строки')} (${filtered.length})</span></label>` : ''}
+ <label class="step"><input id="safe" type="checkbox" checked><span><b>${t('Spreadsheet protection', 'Защита от формул')}</b><p>${t('Prefix formula-like cells with an apostrophe. Turn off only for trusted files when exact values matter.', 'Добавить апостроф перед потенциальными формулами. Отключай только для доверенных файлов, если нужны точные значения.')}</p></span></label>
+ <p>${t('The JSON report has totals only, across all rows.', 'В отчёте JSON только общие показатели по всем строкам.')}</p><div class="end">${btn('report', t('JSON report', 'Отчёт JSON'))}${btn('download', delimiter === '\t' ? 'TSV' : 'CSV', 'save', 'primary', empty ? 'disabled' : '')}</div>`,
+  )
+}
+function save(data, file, type) {
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([data], { type }))
+  a.download = file
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000)
+  modal.close()
+}
+function guide() {
+  dialog(
+    t('How Rowloom works', 'Как пользоваться Rowloom'),
+    t(
+      `<p>Open a UTF-8 CSV or TSV with headers. Drag a file onto the page or use Open CSV. Limits are 10 MiB, 50,000 rows, 128 columns and 500,000 data cells.</p>
+ <h3>Read the charts</h3><p>Choose two numeric columns for a scatter plot. Click a point to inspect its row. Pearson r uses all complete numeric pairs. At most 2,500 evenly spaced pairs are drawn. Distribution shows numeric bins or the six most frequent text or date values.</p>
+ <h3>Review flags</h3><p>The percentage counts rows without flags. A row may have several. Blank cells include whitespace. Duplicates match all original cells exactly. Numbers and YYYY-MM-DD dates need 85% of nonblank values to match. Leading-zero codes stay text. Values outside 1.5 interquartile ranges from the nearest quartile are flagged when there are at least four numbers and a positive spread.</p>
+ <h3>Keep the original</h3><p>Changes live only in this tab. Undo restores up to five steps. Export a copy before reloading. CSV exports contain the actual data. Only the JSON report excludes cell values and names.</p>`,
+      `<p>Открой CSV или TSV в UTF-8 с заголовками. Файл можно перетащить сюда. Лимиты — 10 МиБ, 50 000 строк, 128 столбцов и 500 000 ячеек данных.</p>
+ <h3>Графики</h3><p>Выбери два числовых столбца. Нажми точку, чтобы открыть строку. Корреляция Пирсона r учитывает все полные пары. На графике до 2 500 пар с равным шагом отбора. «Частоты» покажут распределение чисел или шесть самых частых текстовых значений и дат.</p>
+ <h3>Замечания</h3><p>Процент показывает долю строк без замечаний. В одной строке их может быть несколько. Пробелы считаются пропусками. Дубликаты совпадают полностью. Для распознавания чисел и дат ГГГГ-ММ-ДД нужно 85% совпадений среди непустых ячеек. Значения с ведущими нулями считаются текстовыми. Выбросы определяются за границами Q1 − 1,5 × IQR и Q3 + 1,5 × IQR при четырёх и более числах и положительном межквартильном размахе.</p>
+ <h3>Правки</h3><p>Изменения живут во вкладке. Можно отменить пять последних шагов. Перед обновлением страницы экспортируй копию. CSV содержит исходные значения с правками. В отчёте JSON только числа без заголовков и содержимого ячеек.</p>`,
+    ) +
+      `<label class="separator">${t('Delimiter for next import', 'Разделитель следующего файла')}<select id="delimiter">${['auto', 'comma', 'semicolon', 'tab', 'pipe'].map((v, i) => `<option value="${v}" ${v === separator ? 'selected' : ''}>${[t('Auto', 'Авто'), ',', ';', t('Tab', 'Табуляция'), '|'][i]}</option>`).join('')}</select></label>
+ <div class="end">${btn('reset', t('Load sample', 'Демо'))}${btn('open', t('Open CSV', 'Открыть CSV'), 'open', 'primary')}</div>`,
+  )
+}
+let separator = 'auto'
+function load(data, file, isSample = false) {
+  rows = original = data.rows
+  headers = data.headers
+  delimiter = data.delimiter
+  filename = file
+  sample = isSample
+  undoStack = []
+  steps = defaultSteps()
+  preview = null
+  analysis = data.analysis ?? profile(headers, rows)
+  resetAxes()
+  switchView('grid')
+}
+function demo() {
+  load(parseCSV(JSON.parse($('example').textContent)), 'bike_trips.csv', true)
+}
+function readWorker() {
+  const { parseCSV, profile } = library()
+  self.onmessage = ({ data: { buffer, separator } }) => {
+    try {
+      const text = new TextDecoder('utf-8', { fatal: true }).decode(buffer)
+      const data = parseCSV(text, separator)
+      postMessage({ ...data, analysis: profile(data.headers, data.rows) })
+    } catch (err) {
+      postMessage({ error: err.code || 'INVALID_TEXT', record: err.row })
+    }
+  }
+}
+const workerUrl = URL.createObjectURL(
+  new Blob([library.toString(), '\n(', readWorker.toString(), ')()'], { type: 'text/javascript' }),
+)
+function finish() {
+  worker?.terminate()
+  worker = null
+  document.querySelector('main').inert = false
+  document.querySelector('main').removeAttribute('aria-busy')
+}
+function replaceWith(action) {
+  if (
+    rows !== original &&
+    !window.confirm(
+      t(
+        'Discard edits in this tab? Export first to keep them.',
+        'Сбросить правки во вкладке? Чтобы сохранить их, сначала экспортируй файл.',
+      ),
+    )
+  )
+    return
+  finish()
+  action()
+}
+async function read(file) {
+  if (file.size > 10 * 1024 * 1024)
+    return notify(t('Maximum file size is 10 MiB.', 'Максимальный размер — 10 МиБ.'), true)
+  const job = (worker = new Worker(workerUrl))
+  document.querySelector('main').inert = true
+  document.querySelector('main').setAttribute('aria-busy', 'true')
+  notify(t('Reading locally…', 'Читаю локально…'))
+  job.onmessage = ({ data }) => {
+    if (worker !== job) return
+    finish()
+    if (data.error) {
+      const errors = {
+        ROW_LIMIT: t('Limit of 50,000 data rows', 'Лимит — 50 000 строк данных'),
+        COLUMN_LIMIT: t('Limit of 128 columns', 'Лимит — 128 столбцов'),
+        CELL_LIMIT: t('Limit of 500,000 data cells', 'Лимит — 500 000 ячеек данных'),
+        QUOTE: t('Check double quotes', 'Проверь кавычки'),
+        WIDTH: t('Unexpected column count', 'Неверное число столбцов'),
+        EMPTY: t('Include headers and a data row', 'Нужны заголовки и строка данных'),
+        INVALID_TEXT: t('Use UTF-8 text', 'Нужен текст UTF-8'),
+      }
+      notify(
+        (errors[data.error] ??
+          t('Check UTF-8 encoding and file limits', 'Проверь кодировку UTF-8 и лимиты файла')) +
+          (data.record ? ' · ' + t('record ', 'запись ') + data.record : '') +
+          '. ' +
+          (['WIDTH', 'QUOTE'].includes(data.error)
+            ? t('See Help for delimiter settings.', 'Выбор разделителя в справке.')
+            : ''),
+        true,
+      )
+      return
+    }
+    if (modal.open) modal.close()
+    load(data, file.name)
+    notify(t('File opened', 'Файл открыт'))
+  }
+  job.onerror = () => {
+    if (worker === job) {
+      finish()
+      notify(t('File could not be read.', 'Не удалось прочитать файл.'), true)
+    }
+  }
+  try {
+    const buffer = await file.arrayBuffer()
+    if (worker === job) job.postMessage({ buffer, separator }, [buffer])
+  } catch {
+    job.onerror()
+  }
+}
+$('file').onchange = (e) => {
+  const file = e.target.files[0]
+  e.target.value = ''
+  if (file) replaceWith(() => read(file))
+}
+document.ondragover = (e) => {
+  if (e.dataTransfer.types.includes('Files')) {
+    e.preventDefault()
+    if (!modal.open) $('drop').hidden = false
+  }
+}
+document.ondragleave = (e) => {
+  if (!e.relatedTarget) $('drop').hidden = true
+}
+document.ondrop = (e) => {
+  e.preventDefault()
+  $('drop').hidden = true
+  if (modal.open) return
+  if (e.dataTransfer.files.length !== 1) return notify(t('Choose one file at a time', 'Выбери один файл'), true)
+  const file = e.dataTransfer.files[0]
+  replaceWith(() => read(file))
+}
+document.onchange = (e) => {
+  const el = e.target
+  if (el.dataset.step) {
+    steps[el.dataset.step] = el.checked
+    updatePreview()
+    return
+  }
+  switch (el.id) {
+    case 'axisX':
+      x = +el.value
+      paintChart()
+      break
+    case 'axisY':
+      y = +el.value
+      paintChart()
+      break
+    case 'group':
+      colorBy = +el.value
+      paintChart()
+      break
+    case 'issue':
+      issue = el.value
+      page = 0
+      renderRows()
+      break
+    case 'delimiter':
+      separator = el.value
+      break
+  }
+}
+document.oninput = (e) => {
+  if (e.target.id === 'search') {
+    query = e.target.value
+    page = 0
+    renderRows()
+  }
+}
+document.onclick = (e) => {
+  const el = e.target.closest('[data-do]')
+  if (!el) return
+  const { do: action, index, key } = el.dataset
+  const i = Number(index)
+  switch (action) {
+    case 'close':
+      modal.close()
+      break
+    case 'lang':
+      ru = !ru
+      location.hash = t('en', 'ru')
+      render()
+      break
+    case 'help':
+    case 'rules':
+      guide()
+      break
+    case 'open':
+      modal.close()
+      $('file').click()
+      break
+    case 'reset':
+      modal.close()
+      replaceWith(demo)
+      break
+    case 'export':
+      showExport()
+      break
+    case 'report':
+      save(JSON.stringify(analysis.summary, null, 2) + '\n', 'rowloom-summary.json', 'application/json')
+      break
+    case 'download': {
+      if (view === 'rows' && !filtered.length) return
+      const data = $('subset')?.checked ? filtered.map((i) => rows[i]) : rows
+      save(
+        '\uFEFF' + serializeCSV(headers, data, delimiter, $('safe').checked),
+        'rowloom-export.' + (delimiter === '\t' ? 'tsv' : 'csv'),
+        'text/csv;charset=utf-8',
+      )
+      break
+    }
+    case 'grid':
+    case 'rows':
+    case 'clean':
+      if (view !== action) switchView(action)
+      break
+    case 'issue':
+      switchView('rows', key)
+      break
+    case 'flagged':
+      switchView('rows', 'flagged')
+      break
+    case 'column':
+      details(i)
+      break
+    case 'showDist':
+      modal.close()
+      x = i
+      mode = 'hist'
+      render()
+      window.scrollTo(0, 0)
+      break
+    case 'hist':
+      mode = 'hist'
+      render()
+      break
+    case 'scatter':
+      resetAxes()
+      render()
+      break
+    case 'sort':
+      reverse = sort === i ? !reverse : false
+      sort = i
+      page = 0
+      renderRows()
+      $('tableHead').querySelectorAll('button')[i].focus({ preventScroll: true })
+      break
+    case 'prev':
+    case 'next':
+      page += action === 'prev' ? -1 : 1
+      renderRows()
+      document.querySelector('.scroll').scrollTop = 0
+      break
+    case 'edit':
+      editRow(i)
+      break
+    case 'commitRow':
+      commitRow(i)
+      break
+    case 'undo':
+      rows = undoStack.pop()
+      recompute()
+      break
+    case 'apply':
+      if (preview?.rows.length) commit(preview.rows)
+      break
+  }
+}
+demo()
+</script>
+</body>
+</html>

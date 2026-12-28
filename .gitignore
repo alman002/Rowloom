@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+.env
+.env.*
+*.csv
+*.tsv
+!fixtures/bike_trips.csv
+coverage/

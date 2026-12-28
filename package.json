@@ -1,0 +1,19 @@
+{
+  "name": "rowloom",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local CSV profiling, interactive charts and reversible data cleaning.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "build": "node build.js",
+    "demo": "node cli.js fixtures/bike_trips.csv",
+    "test:browser": "node --test tests/browser.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.62.1"
+  }
+}

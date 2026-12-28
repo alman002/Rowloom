@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-{{hash}}'; worker-src blob:; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="theme-color" content="#f6f7fb">
+<meta name="description" content="Explore a CSV, spot data issues and preview a cleanup in your browser. A standalone, offline tool for preparing datasets.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%235448e5'/%3E%3Cpath fill='white' d='M6 9h14l-4 5H6zm0 7h24l-4 5H6zm0 7h17l-4 5H6z'/%3E%3C/svg%3E">
+<title>Rowloom · CSV studio</title>
+<style>{{style}}</style>
+</head>
+<body>
+<header>
+<div class="shell top">
+  <div class="logo"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
+    <rect width="36" height="36" rx="10" fill="#5248dd"/><path d="M7 8h16l-4 5H7z" fill="#cbcaff"/><path d="M7 15.5h23l-4 5H7z" fill="white"/><path d="M7 23h17l-4 5H7z" fill="#aee7fc"/>
+  </svg>Rowloom</div>
+  <nav id="nav"></nav>
+  <div id="tools" class="flex"></div>
+</div>
+</header>
+<main class="shell">
+  <noscript>Please enable JavaScript to work with the file in this browser.</noscript>
+  <div id="headline"></div>
+  <div id="view"></div>
+</main>
+<footer class="shell" id="footer"></footer>
+<input id="file" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" hidden>
+<dialog id="dialog" aria-labelledby="title"></dialog>
+<div id="drop" hidden></div>
+<div id="status" role="status" aria-live="polite"></div>
+<script type="application/json" id="example">{{demo}}</script>
+<script type="module">{{script}}</script>
+</body>
+</html>
